@@ -8,7 +8,7 @@ export function inicializarDB() {
   // 1. Crear el usuario admin que pide el requerimiento
   if (!localStorage.getItem("usuarios")) {
     const usuarios = [
-      { email: "admin@mail.com", password: "123456", rol: "admin" },
+      { email: "fcaguileraj7@gmail.com", password: "123456", rol: "admin" },
     ];
     localStorage.setItem("usuarios", JSON.stringify(usuarios));
   }
