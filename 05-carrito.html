@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tu Carrito</title>
+    <title>Tu Carrito — DRS-STORE</title>
     <link rel="stylesheet" href="css/01-styles.css">
 </head>
 <body>
-    <nav-bar titulo="⬅ Continuar Comprando" link-volver="01-index.html" ocultar-login></nav-bar>
+    <nav-bar titulo="⬅ Seguir Comprando" link-volver="01-index.html" ocultar-login></nav-bar>
 
     <main class="container" style="display: flex; gap: 40px; flex-wrap: wrap;">
         <section style="flex: 2; min-width: 350px;">
@@ -24,6 +24,11 @@
                 </thead>
                 <tbody id="tabla-carrito-items"></tbody>
             </table>
+            <div class="cart-empty" id="cart-empty-state">
+                <span class="cart-empty-icon">🛒</span>
+                <p>Tu carrito está vacío</p>
+                <a href="01-index.html" class="btn btn-warning">Ver Colección F1</a>
+            </div>
             <h3 style="text-align: right; margin-top: 20px;">Total General: $<span id="cart-total-general">0</span></h3>
         </section>
 
@@ -40,6 +45,18 @@
             </form>
         </section>
     </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <span class="footer-brand">🏁 DRS-STORE</span>
+            <span class="footer-copy">© 2025 — Merch Oficial Fórmula 1</span>
+            <div class="footer-links">
+                <a href="#">Instagram</a>
+                <a href="#">TikTok</a>
+                <a href="#">X / Twitter</a>
+            </div>
+        </div>
+    </footer>
 
     <script type="module" src="js/07-checkout.js"></script>
 </body>
