@@ -3,11 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>E-commerce Ropa</title>
+    <title>Mi Tienda E-commerce</title>
     <link rel="stylesheet" href="css/01-styles.css">
 </head>
 <body>
-    <h1>Bienvenido a la Tienda de Ropa</h1>
+    <nav-bar titulo="Tienda de Ropa" link-volver="01-index.html"></nav-bar>
+
+    <main class="container">
+        <section style="margin-bottom: 30px; display: flex; gap: 15px;">
+            <input type="text" id="buscar-producto" placeholder="Buscar producto..." class="form-control" style="margin:0;">
+            <select id="filtro-categoria" class="form-control" style="margin:0;">
+                <option value="">Todas las categorías</option>
+            </select>
+        </section>
+
+        <section id="grid-productos" class="grid-productos"></section>
+    </main>
 
     <script type="module" src="js/01-app.js"></script>
 </body>
