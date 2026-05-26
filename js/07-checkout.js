@@ -22,11 +22,16 @@ function renderizarTablaCarrito() {
   tbody.innerHTML = "";
   let totalGeneral = 0;
 
+  const emptyState = document.getElementById("cart-empty-state");
+
   if (carrito.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 20px;">Tu carrito está vacío.</td></tr>`;
+    tbody.innerHTML = "";
+    if (emptyState) emptyState.classList.add("visible");
     totalGeneralSpan.textContent = "0";
     return;
   }
+
+  if (emptyState) emptyState.classList.remove("visible");
 
   carrito.forEach((item) => {
     const subtotal = item.precio * item.cantidad;
