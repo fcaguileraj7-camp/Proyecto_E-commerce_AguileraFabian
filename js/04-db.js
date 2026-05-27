@@ -1,7 +1,7 @@
 export function inicializarDB() {
   if (!localStorage.getItem("usuarios")) {
     const usuarios = [
-      { email: "fcaguileraj7@gmail.com", password: "123456", rol: "admin" },
+      { email: "admin@mail.com", password: "123456", rol: "admin" },
     ];
     localStorage.setItem("usuarios", JSON.stringify(usuarios));
   }

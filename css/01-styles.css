@@ -493,113 +493,139 @@ body {
 .login-back:hover { color: var(--silver-lt); }
 
 /* ============================================
-   ESTADO VACÍO DEL CARRITO
+   MODAL CARRITO
    ============================================ */
-.cart-empty {
+#modal-carrito {
     display: none;
-    flex-direction: column;
-    align-items: center;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 200;
     justify-content: center;
-    padding: 60px 20px;
-    gap: 16px;
-    text-align: center;
+    align-items: flex-start;
+    padding-top: 60px;
 }
 
-.cart-empty.visible {
+#modal-carrito.abierto {
     display: flex;
 }
 
-.cart-empty-icon {
-    font-size: 3.5rem;
-    opacity: 0.4;
-}
-
-.cart-empty p {
-    color: var(--muted);
-    font-size: 1rem;
-    font-weight: 600;
-}
-
-/* ============================================
-   CARRITO (05-carrito.html)
-   ============================================ */
-.cart-shipping-panel {
+.modal-carrito-box {
     background: var(--carbon-2);
-    padding: 28px;
-    border-radius: 14px;
     border: 1px solid var(--border);
     border-top: 3px solid var(--orange);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 28px;
+    position: relative;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+    margin: 0 16px;
 }
 
-.cart-shipping-panel h2 {
-    font-size: 1.1rem;
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    color: var(--silver-lt);
-    margin-bottom: 20px;
+.modal-carrito-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
 }
 
-/* Título sección tabla del carrito */
-.container > section > h2 {
-    font-size: 1.1rem;
-    font-weight: 800;
-    letter-spacing: 0.5px;
-    color: var(--silver-lt);
-    margin-bottom: 4px;
+.modal-carrito-item img {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
 }
 
-/* Total general */
-.container > section > h3 {
+.modal-item-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 4px;
+}
+
+.modal-item-nombre {
+    font-size: 0.9rem;
+    font-weight: 700;
     color: var(--silver-lt);
-    font-size: 1rem;
+}
+
+.modal-item-precio {
+    font-size: 0.88rem;
+    color: var(--orange);
     font-weight: 700;
 }
 
-/* Inputs de cantidad generados por JS en la tabla del carrito */
-.input-cambiar-cantidad {
-    width: 56px !important;
+.input-cantidad-modal {
+    width: 52px;
     text-align: center;
-    padding: 6px 8px;
+    padding: 6px 4px;
     background: var(--carbon-3);
     border: 1.5px solid var(--border);
     border-radius: 6px;
     color: var(--text);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     font-family: inherit;
+    flex-shrink: 0;
 }
 
-.input-cambiar-cantidad:focus {
+.input-cantidad-modal:focus {
     outline: none;
     border-color: var(--orange);
 }
 
-/* Botón eliminar item generado por JS */
-.btn-eliminar-item {
-    padding: 6px 12px !important;
-    background: transparent !important;
-    color: var(--danger) !important;
-    border: 1.5px solid rgba(239,68,68,0.35) !important;
-    border-radius: 6px !important;
+.btn-eliminar-item-modal {
+    background: transparent;
+    border: 1.5px solid rgba(232,0,45,0.3);
+    color: var(--danger);
+    border-radius: 6px;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
     font-size: 0.8rem;
     font-weight: 700;
-    cursor: pointer;
+    flex-shrink: 0;
     transition: background 0.2s, color 0.2s;
-    font-family: inherit;
 }
 
-.btn-eliminar-item:hover {
-    background: var(--danger) !important;
-    color: white !important;
+.btn-eliminar-item-modal:hover {
+    background: var(--danger);
+    color: white;
 }
 
-/* Imagen en tabla del carrito */
-#tabla-carrito-items img {
-    border-radius: 6px;
-    border: 1px solid var(--border);
+.modal-carrito-total {
+    text-align: right;
+    padding: 16px 0 4px;
+    font-size: 1rem;
+    color: var(--silver);
 }
 
-/* Total general */
-#cart-total-general { color: var(--orange); font-weight: 900; }
+.modal-carrito-total strong {
+    color: var(--orange);
+    font-size: 1.2rem;
+    font-weight: 900;
+}
+
+.modal-carrito-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 40px 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.modal-carrito-empty span {
+    font-size: 3rem;
+    opacity: 0.4;
+}
 
 /* ============================================
    DETALLE DE PRODUCTO (02-detalle.html)

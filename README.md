@@ -1,4 +1,7 @@
-# 🏁 PITLANE STORE — Merch Oficial Fórmula 1
+# WIREFRAMES
+https://www.figma.com/make/MXjm1Jqj6SYpu6yoPnPtep/Tienda-Ecommerce?fullscreen=1&t=7oEtV9t16IthUwrc-1&code-node-id=0-9
+
+# 🏁 DRS-STORE — Merch Oficial Fórmula 1
 
 E-commerce de merchandising oficial de Fórmula 1 desarrollado como proyecto académico para la skill de JavaScript. Permite a los fanáticos de la F1 explorar y comprar productos de sus equipos y pilotos favoritos, con un panel de administración completo para gestionar el catálogo y los pedidos.
 
@@ -16,14 +19,16 @@ E-commerce de merchandising oficial de Fórmula 1 desarrollado como proyecto aca
   - [CSS](#css)
   - [JavaScript — Módulos](#javascript--módulos)
   - [JavaScript — Web Components](#javascript--web-components)
+- [Credenciales de Acceso](#credenciales-de-acceso-admin)
+- [Convención de Commits](#convención-de-commits)
 
 ---
 
 ## Descripción General
 
-PITLANE STORE es una **Single Page Application (SPA)** construida con **Vanilla JavaScript** sin frameworks ni librerías externas. La aplicación tiene dos roles diferenciados:
+DRS-STORE es una **Single Page Application (SPA)** construida con **Vanilla JavaScript** sin frameworks ni librerías externas. La aplicación tiene dos roles diferenciados:
 
-- **Cliente:** puede navegar el catálogo, filtrar productos por equipo o nombre, ver el detalle de cada producto, agregar artículos al carrito y finalizar una compra ingresando sus datos de envío.
+- **Cliente:** puede navegar el catálogo, filtrar productos por equipo o nombre, ver el detalle de cada producto, agregar artículos al carrito y finalizar una compra desde un **modal** ingresando sus datos de envío.
 - **Administrador:** accede mediante login con credenciales, y desde un dashboard puede crear, editar y eliminar categorías y productos, además de visualizar, despachar y eliminar pedidos.
 
 Toda la persistencia de datos se maneja en el navegador mediante **localStorage**, simulando una base de datos sin necesidad de un servidor backend.
@@ -48,11 +53,10 @@ Toda la persistencia de datos se maneja en el navegador mediante **localStorage*
 ```
 E-commerce_Ropa/
 │
-├── 01-index.html          # Página principal — catálogo de productos
-├── 02-detalle.html        # Detalle de un producto individual
+├── 01-index.html          # Página principal — catálogo de productos + modal carrito
+├── 02-detalle.html        # Detalle de un producto individual + modal carrito
 ├── 03-login.html          # Login del administrador
 ├── 04-admin.html          # Dashboard de administración
-├── 05-carrito.html        # Carrito de compras y checkout
 │
 ├── css/
 │   └── 01-styles.css      # Estilos globales — paleta F1
@@ -63,8 +67,7 @@ E-commerce_Ropa/
     ├── 03-auth.js         # Autenticación y sesión
     ├── 04-db.js           # Módulo de base de datos (localStorage)
     ├── 05-detalle.js      # Lógica de la página de detalle
-    ├── 06-carrito.js      # Módulo del carrito (compartido)
-    ├── 07-checkout.js     # Lógica del carrito y finalización de compra
+    ├── 06-carrito.js      # Módulo del carrito y modal de compra (compartido)
     └── components/
         ├── nav-bar.js     # Web Component — barra de navegación
         └── product-card.js # Web Component — tarjeta de producto
@@ -80,7 +83,7 @@ La aplicación utiliza `localStorage` como sistema de persistencia. Al iniciar p
 Almacena las credenciales del administrador. Se inicializa con un usuario por defecto.
 ```json
 [
-  { "email": "admin@pitlane.com", "password": "123456", "rol": "admin" }
+  { "email": "admin@mail.com", "password": "123456", "rol": "admin" }
 ]
 ```
 
@@ -144,16 +147,21 @@ Estado temporal del carrito del cliente activo. Se vacía al finalizar la compra
 ```
 01-index.html
     │
-    ├── Ver producto → 02-detalle.html → Añadir al carrito
+    ├── Ver producto → 02-detalle.html
+    │       └── Botón "🛒 Carrito" → abre modal carrito
     │
-    ├── Agregar al carrito (desde la card) → 05-carrito.html
-    │       └── Finalizar compra → guarda pedido → regresa a 01-index.html
+    ├── Botón "Al Carrito" (card) → agrega producto → contador navbar se actualiza
     │
-    └── Admin Login → 03-login.html
-            └── Credenciales válidas → 04-admin.html
-                    ├── Tab Categorías → CRUD de categorías
-                    ├── Tab Productos  → CRUD de productos
-                    └── Tab Pedidos    → Ver, despachar y eliminar pedidos
+    └── Botón "🛒 Carrito (N)" en navbar → abre modal carrito
+            ├── Ver items, cambiar cantidades, eliminar items
+            ├── Botón "Comprar" → despliega formulario de envío dentro del modal
+            └── "Finalizar Compra" → guarda pedido → vacía carrito → cierra modal
+
+03-login.html
+    └── Credenciales válidas → 04-admin.html
+            ├── Tab Categorías → CRUD de categorías
+            ├── Tab Productos  → CRUD de productos
+            └── Tab Pedidos    → Ver, despachar y eliminar pedidos
 ```
 
 ---
@@ -170,8 +178,9 @@ Punto de entrada de la tienda. Contiene:
 
 - El Web Component `<nav-bar>` con el título de la tienda y el enlace al carrito.
 - Una sección **Hero** con el copy de la marca y un botón CTA que hace scroll al catálogo.
-- Una sección de **filtros** con un input de búsqueda (`id="buscar-producto"`) y un select de categorías (`id="filtro-categoria"`). Estos IDs son leídos por `01-app.js` para aplicar los filtros en tiempo real.
+- Una sección de **filtros** con un input de búsqueda (`id="buscar-producto"`) y un select de categorías (`id="filtro-categoria"`).
 - Una sección `id="grid-productos"` donde `01-app.js` inyecta dinámicamente los Web Components `<product-card>`.
+- El **modal del carrito** (`id="modal-carrito"`) al final del body, compartido con `02-detalle.html`.
 - Un `<footer>` con el nombre de la marca y links de redes sociales.
 
 ---
@@ -180,8 +189,9 @@ Punto de entrada de la tienda. Contiene:
 
 Página que muestra la información completa de un producto. Contiene:
 
-- El Web Component `<nav-bar>` con el atributo `ocultar-login` para no mostrar el link de admin.
-- Un `<main id="contenedor-detalle">` donde `05-detalle.js` inyecta todo el HTML del producto dinámicamente, incluyendo imagen, nombre, precio, descripción y el botón de añadir al carrito.
+- El Web Component `<nav-bar>` con el atributo `ocultar-login`.
+- Un `<main id="contenedor-detalle">` donde `05-detalle.js` inyecta todo el HTML del producto dinámicamente.
+- El **modal del carrito** (`id="modal-carrito"`) al final del body, idéntico al de `01-index.html`.
 - El ID del producto se obtiene desde la URL mediante `?id=XXXX` (query string).
 
 ---
@@ -190,7 +200,7 @@ Página que muestra la información completa de un producto. Contiene:
 
 Formulario de acceso al panel de administración. Contiene:
 
-- Un `<form id="login-form">` con inputs `id="email"` e `id="password"`, que son leídos por `03-auth.js`.
+- Un `<form id="login-form">` con inputs `id="email"` e `id="password"`.
 - Un párrafo `id="error-message"` oculto por defecto que se muestra si las credenciales son incorrectas.
 - Un enlace `← Volver a la tienda` que redirige a `01-index.html`.
 
@@ -200,21 +210,9 @@ Formulario de acceso al panel de administración. Contiene:
 
 Dashboard del administrador. Contiene:
 
-- Un `<header class="admin-header">` con el título y el botón `id="btn-logout"` para cerrar sesión.
-- Un `<nav class="admin-menu">` con tres botones: `id="tab-categorias"`, `id="tab-productos"` e `id="tab-pedidos"`. Cada uno dispara la renderización del módulo correspondiente en `02-admin.js`.
+- Un `<header class="admin-header">` con el título y el botón `id="btn-logout"`.
+- Un `<nav class="admin-menu">` con tres botones: `id="tab-categorias"`, `id="tab-productos"` e `id="tab-pedidos"`.
 - Un `<main id="admin-content">` que actúa como contenedor dinámico. `02-admin.js` reemplaza su `innerHTML` completo cada vez que se cambia de módulo.
-
----
-
-#### `05-carrito.html` — Carrito y Checkout
-
-Página de resumen de compra y datos de envío. Contiene:
-
-- El Web Component `<nav-bar>` con `ocultar-login`.
-- Una tabla con `<tbody id="tabla-carrito-items">` donde `07-checkout.js` inyecta las filas de productos.
-- Un `<div id="cart-empty-state">` con el estado vacío del carrito, que se muestra u oculta mediante la clase CSS `visible`.
-- Un `<span id="cart-total-general">` donde se actualiza el total calculado.
-- Un formulario `id="form-finalizar-compra"` con los campos de envío, cuyos IDs son leídos por `07-checkout.js` al procesar la compra.
 
 ---
 
@@ -224,9 +222,9 @@ Página de resumen de compra y datos de envío. Contiene:
 
 #### `css/01-styles.css` — Estilos Globales
 
-Archivo único de estilos para todo el proyecto. Organizado en secciones:
+Archivo único de estilos para todo el proyecto con la paleta oficial de Fórmula 1.
 
-**Paleta F1 (variables CSS):**
+**Variables CSS:**
 ```css
 :root {
     --carbon:    #15151E;  /* Fondo base */
@@ -250,10 +248,9 @@ Archivo único de estilos para todo el proyecto. Organizado en secciones:
 - `CARDS` — `.card`, `.card-img`, `.precio`, zoom en hover
 - `BOTONES` — `.btn`, `.btn-primary`, `.btn-warning`, `.btn-success`, `.btn-danger`
 - `FORMULARIOS` — `.form-control` con focus en rojo F1
-- `TABLA` — `.table` para el carrito
+- `TABLA` — `.table` para tablas del admin
 - `LOGIN` — `.login-container` con borde superior rojo
-- `ESTADO VACÍO` — `.cart-empty`, `.cart-empty.visible`
-- `CARRITO` — `.cart-shipping-panel`, `.input-cambiar-cantidad`, `.btn-eliminar-item`
+- `MODAL CARRITO` — `#modal-carrito`, `.modal-carrito-box`, `.modal-carrito-item`, `.modal-carrito-total`, `.modal-carrito-empty`
 - `DETALLE` — neutralización de inline styles generados por `05-detalle.js`
 - `ADMIN` — `.admin-header`, `.admin-menu`, `.admin-container`, `.modulo-header`
 - `TABLAS ADMIN` — estilos para tablas generadas dinámicamente por JS
@@ -273,43 +270,39 @@ Archivo único de estilos para todo el proyecto. Organizado en secciones:
 Módulo central de persistencia. Exporta tres funciones usadas por todos los demás módulos:
 
 **`inicializarDB()`**
-Se ejecuta una sola vez al cargar `01-index.html`. Verifica si cada colección existe en `localStorage` y la crea vacía si no. También crea el usuario administrador por defecto.
+Verifica si cada colección existe en `localStorage` y la crea si no. Crea el usuario administrador por defecto con `admin@mail.com`.
 
 **`obtenerDatos(clave)`**
-Recibe el nombre de una colección (`'productos'`, `'categorias'`, `'pedidos'`, `'carrito'`, `'usuarios'`), lee el valor de `localStorage`, lo parsea con `JSON.parse()` y lo retorna como array. Si no existe, retorna un array vacío `[]`.
+Lee el valor de `localStorage`, lo parsea con `JSON.parse()` y lo retorna como array. Si no existe, retorna `[]`.
 
 **`guardarDatos(clave, datos)`**
-Recibe el nombre de la colección y el array actualizado, lo serializa con `JSON.stringify()` y lo guarda en `localStorage`.
+Serializa el array con `JSON.stringify()` y lo guarda en `localStorage`.
 
 ---
 
 #### `js/01-app.js` — Tienda Principal
 
-Controla toda la lógica de `01-index.html`. Se ejecuta cuando el DOM está listo (`DOMContentLoaded`).
+Controla toda la lógica de `01-index.html`.
 
-**Inicialización:**
-1. Llama a `inicializarDB()` para garantizar que las colecciones existan.
-2. Llama a `cargarFiltroCategorias()` para poblar el `<select>` con las categorías guardadas.
+**Inicialización (`DOMContentLoaded`):**
+1. Llama a `inicializarDB()`.
+2. Llama a `cargarFiltroCategorias()` para poblar el `<select>`.
 3. Llama a `renderizarProductos()` para pintar el catálogo inicial.
-4. Registra listeners en el input de búsqueda y el select de categorías, ambos apuntando a `renderizarProductos()`.
-5. Inicializa el carrito y registra un listener de delegación de eventos en `#grid-productos` para capturar clics en los botones `.btn-agregar-carrito`.
+4. Registra listeners en el input de búsqueda y el select de categorías.
+5. Llama a `inicializarCarrito()` que también registra los eventos del modal.
+6. Registra delegación de eventos en `#grid-productos` para capturar clics en `.btn-agregar-carrito`.
 
 **`cargarFiltroCategorias()`**
-Lee las categorías del localStorage y crea dinámicamente un `<option>` por cada una en el `<select id="filtro-categoria">`.
+Lee las categorías del localStorage y crea un `<option>` por cada una en el `<select id="filtro-categoria">`.
 
 **`renderizarProductos()`**
-Lee el texto del input de búsqueda y la categoría seleccionada. Filtra el array de productos aplicando ambos criterios simultáneamente con `.filter()`. Limpia el grid y crea un Web Component `<product-card>` por cada producto filtrado, pasándole los datos como atributos HTML.
+Filtra el array de productos con `.filter()` aplicando búsqueda por nombre y categoría simultáneamente. Crea un Web Component `<product-card>` por cada producto filtrado.
 
 ---
 
 #### `js/03-auth.js` — Autenticación
 
-Controla el formulario de login de `03-login.html`.
-
-Escucha el evento `submit` del formulario. Al dispararse, llama a `e.preventDefault()` para evitar la recarga de la página, lee los valores de email y contraseña, y los compara contra el array de `usuarios` en localStorage usando `.find()`. 
-
-- Si encuentra coincidencia: guarda `sesionActiva: "true"` en localStorage y redirige a `04-admin.html`.
-- Si no encuentra coincidencia: muestra el párrafo `#error-message` con el texto de error.
+Controla el formulario de login de `03-login.html`. Escucha el evento `submit`, compara las credenciales contra `localStorage` con `.find()` y redirige al admin o muestra el error.
 
 ---
 
@@ -317,70 +310,67 @@ Escucha el evento `submit` del formulario. Al dispararse, llama a `e.preventDefa
 
 Módulo más extenso del proyecto. Controla toda la lógica de `04-admin.html`.
 
-**Protección de ruta (Route Guard):**
-Al cargar el script, verifica inmediatamente si existe `sesionActiva` en localStorage. Si no existe, redirige al login antes de ejecutar cualquier otra línea.
+**Protección de ruta:** verifica `sesionActiva` en localStorage al cargar. Si no existe, redirige al login.
 
-**Cierre de sesión:**
-El botón `#btn-logout` elimina `sesionActiva` del localStorage y redirige al login.
+**Cierre de sesión:** elimina `sesionActiva` y redirige al login.
 
-**Navegación por tabs:**
-Cada tab (`#tab-categorias`, `#tab-productos`, `#tab-pedidos`) tiene un listener que llama a su función `render` correspondiente. Cada función reemplaza completamente el `innerHTML` de `#admin-content` con el HTML del módulo y luego activa su lógica.
+**Navegación por tabs:** cada tab reemplaza completamente el `innerHTML` de `#admin-content` con el HTML del módulo correspondiente.
 
 **Módulo de Categorías:**
-
-- `renderModuloCategorias()` — inyecta la tabla y el modal en el DOM.
-- `activarLogicaCategorias()` — registra todos los eventos del módulo. Usa una variable `categoriaIdEditando` para distinguir entre modo creación y modo edición. Al hacer submit del formulario, si `categoriaIdEditando` tiene valor usa `.map()` para actualizar, si no usa `.push()` para crear.
-- `listarCategorias()` — lee las categorías del localStorage y renderiza una fila `<tr>` por cada una con botones de editar y eliminar que llevan el `data-id` del registro.
-- La delegación de eventos en `#lista-categorias` captura los clics en `.btn-editar-cat` y `.btn-eliminar-cat` usando el `data-id` del botón clickeado.
+- `renderModuloCategorias()` — inyecta tabla y modal en el DOM.
+- `activarLogicaCategorias()` — gestiona creación y edición con la variable `categoriaIdEditando`. Usa `.map()` para editar y `.push()` para crear.
+- `listarCategorias()` — renderiza filas con botones de editar (`.btn-editar-cat`) y eliminar (`.btn-eliminar-cat`) con `data-id`.
 
 **Módulo de Productos:**
-
-Sigue la misma arquitectura que categorías. Agrega la función `cargarSelectCategorias()` que puebla el `<select>` del formulario con las categorías existentes, garantizando que un producto siempre pertenezca a una categoría válida.
+Misma arquitectura que categorías. Agrega `cargarSelectCategorias()` que puebla el `<select>` del formulario con las categorías existentes.
 
 **Módulo de Pedidos:**
-
-- `renderModuloPedidos()` — inyecta la tabla con columna de estado y el modal de detalle.
-- `listarPedidos()` — ordena los pedidos de más reciente a más antiguo con `.sort()` y renderiza cada fila con un badge de estado (`.badge-pendiente` o `.badge-despachado`) según el campo `status` del pedido.
-- `mostrarDetallePedido(id)` — busca el pedido por ID, llena el modal con los datos del cliente y la lista de productos comprados. Configura el botón `#btn-despachar-pedido`: si el pedido ya está despachado lo deshabilita; si no, al hacer clic actualiza el campo `status: 'despachado'` en localStorage usando `.map()`, refresca la tabla y cierra el modal.
-- La delegación de eventos en `#lista-pedidos` captura clics en `.btn-ver-detalle` y `.btn-eliminar-pedido`.
+- `listarPedidos()` — ordena con `.sort()` de más reciente a más antiguo. Renderiza badge de estado (`.badge-pendiente` o `.badge-despachado`).
+- `mostrarDetallePedido(id)` — llena el modal con datos del cliente y productos. Configura el botón `#btn-despachar-pedido`: actualiza `status: 'despachado'` con `.map()` y refresca la tabla.
+- Delegación de eventos captura `.btn-ver-detalle` y `.btn-eliminar-pedido`.
 
 ---
 
 #### `js/05-detalle.js` — Detalle del Producto
 
-Controla `02-detalle.html`. Lee el parámetro `id` de la URL con `URLSearchParams`, busca el producto en localStorage con `.find()` y renderiza el HTML completo del detalle en `#contenedor-detalle`. Si no hay ID en la URL o el producto no existe, redirige al inicio. Registra el evento del botón `#btn-add-carrito` para llamar a `agregarAlCarrito()`.
+Controla `02-detalle.html`. Lee el parámetro `id` de la URL con `URLSearchParams`, busca el producto con `.find()` y renderiza el HTML en `#contenedor-detalle`. Si no hay ID o el producto no existe, redirige al inicio.
 
 ---
 
-#### `js/06-carrito.js` — Módulo del Carrito
+#### `js/06-carrito.js` — Módulo del Carrito y Modal
 
-Módulo compartido exportado e importado por `01-app.js`, `05-detalle.js` y `07-checkout.js`.
+Módulo compartido importado por `01-app.js` y `05-detalle.js`. Gestiona tanto la lógica del carrito como el modal completo de compra.
+
+**Funciones exportadas:**
 
 **`inicializarCarrito()`**
-Crea el array vacío del carrito en localStorage si no existe y llama a `actualizarContadorCarrito()`.
+Crea el array vacío del carrito en localStorage si no existe, actualiza el contador y registra todos los eventos del modal con `_registrarEventosModal()`.
 
 **`agregarAlCarrito(idProducto, cantidad)`**
-Busca el producto en la colección `productos`. Luego busca si ya existe en el carrito con `.findIndex()`. Si existe, incrementa su cantidad; si no, lo agrega con spread operator `{ ...producto, cantidad }`. Guarda el carrito actualizado y muestra un `alert` de confirmación.
+Busca el producto, verifica si ya existe en el carrito con `.findIndex()`. Si existe incrementa la cantidad; si no, lo agrega con spread operator `{ ...producto, cantidad }`.
 
 **`actualizarContadorCarrito()`**
-Lee el carrito, suma todas las cantidades con `.reduce()` y actualiza el texto del elemento `#link-carrito` en el navbar.
+Suma todas las cantidades con `.reduce()` y actualiza el texto de `#link-carrito`.
 
----
+**`abrirModalCarrito()`**
+Llama a `_renderizarModalCarrito()` y agrega la clase `.abierto` al `#modal-carrito`.
 
-#### `js/07-checkout.js` — Checkout y Finalización
+**Funciones privadas:**
 
-Controla `05-carrito.html`.
+**`_cerrarModalCarrito()`**
+Remueve la clase `.abierto` del modal.
 
-**`renderizarTablaCarrito()`**
-Lee el carrito del localStorage. Si está vacío, activa el estado vacío añadiendo la clase `visible` al elemento `#cart-empty-state`. Si tiene productos, crea una fila `<tr>` por cada item con su imagen, nombre, precio unitario, input de cantidad y botón de eliminar. Calcula el subtotal por item y el total general. Al terminar llama a `activarEventosTabla()`.
+**`_registrarEventosModal()`**
+Registra tres listeners globales en `document`:
+- `click` — abre el modal al hacer clic en `#link-carrito`, cierra al hacer clic en `#btn-cerrar-carrito` o en el fondo `#modal-carrito`, elimina items con `.btn-eliminar-item-modal`.
+- `change` — actualiza cantidades con `.input-cantidad-modal` usando `.map()`.
+- `submit` — captura `#form-modal-compra` y llama a `_procesarCompraModal()`.
 
-**`activarEventosTabla()`**
-Registra dos tipos de eventos:
-- **Cambio de cantidad:** cada `input.input-cambiar-cantidad` escucha el evento `change`. Al cambiar, actualiza la cantidad del item en localStorage con `.map()` y vuelve a renderizar la tabla.
-- **Eliminar item:** cada `.btn-eliminar-item` escucha `click`. Al hacer clic, filtra el carrito con `.filter()` para excluir el item y vuelve a renderizar.
+**`_renderizarModalCarrito()`**
+Lee el carrito del localStorage. Si está vacío muestra el estado vacío. Si tiene productos, genera el HTML de cada item con imagen miniatura, nombre, precio, input de cantidad y botón eliminar. Muestra el total calculado y el botón "Comprar". Al hacer clic en "Comprar" despliega el formulario de envío dentro del mismo modal.
 
-**`procesarCompra(e)`**
-Se ejecuta al hacer submit del formulario de envío. Recopila todos los datos del cliente desde los inputs por ID. Calcula el total con `.reduce()`. Construye el objeto `nuevoPedido` con `id: Date.now()` como identificador único, la fecha en formato ISO, los datos del cliente, el array de productos y el total. Guarda el pedido en la colección `pedidos`, vacía el carrito y redirige al inicio.
+**`_procesarCompraModal()`**
+Recopila los datos del cliente desde los inputs. Calcula el total con `.reduce()`. Construye el objeto `nuevoPedido` con `id: Date.now()`, fecha ISO, datos del cliente, productos y total. Guarda el pedido, vacía el carrito, actualiza el contador y cierra el modal.
 
 ---
 
@@ -390,23 +380,16 @@ Se ejecuta al hacer submit del formulario de envío. Recopila todos los datos de
 
 #### `js/components/nav-bar.js` — Componente NavBar
 
-Web Component personalizado registrado como `<nav-bar>`. Hereda de `HTMLElement`.
-
-**`connectedCallback()`**
-Se ejecuta automáticamente cuando la etiqueta `<nav-bar>` es insertada en el DOM. Lee tres atributos:
-
-- `titulo` — texto del logo/nombre de la tienda.
+Web Component registrado como `<nav-bar>`. Lee tres atributos:
+- `titulo` — texto del logo.
 - `link-volver` — href del enlace del logo.
-- `ocultar-login` — atributo booleano. Si está presente, oculta el link "Admin Login" del navbar.
+- `ocultar-login` — booleano. Si está presente, oculta el link "Admin Login".
 
-Inyecta el HTML del header con `this.innerHTML`. El enlace `#link-carrito` es actualizado dinámicamente por `actualizarContadorCarrito()` desde `06-carrito.js`.
+El enlace `#link-carrito` es interceptado por `06-carrito.js` para abrir el modal en lugar de navegar.
 
-**Uso en HTML:**
+**Uso:**
 ```html
-<!-- Con login visible -->
-<nav-bar titulo="PITLANE STORE" link-volver="01-index.html"></nav-bar>
-
-<!-- Sin link de login -->
+<nav-bar titulo="DRS-STORE" link-volver="01-index.html"></nav-bar>
 <nav-bar titulo="⬅ Volver" link-volver="01-index.html" ocultar-login></nav-bar>
 ```
 
@@ -414,18 +397,9 @@ Inyecta el HTML del header con `this.innerHTML`. El enlace `#link-carrito` es ac
 
 #### `js/components/product-card.js` — Componente ProductCard
 
-Web Component personalizado registrado como `<product-card>`. Hereda de `HTMLElement`.
+Web Component registrado como `<product-card>`. Lee cuatro atributos: `id-prod`, `nombre`, `precio` e `imagen`. Genera la tarjeta con imagen, nombre, precio, enlace "Ver Detalle" y botón "Al Carrito" con `data-id` capturado por delegación de eventos en `01-app.js`.
 
-**`connectedCallback()`**
-Lee cuatro atributos: `id-prod`, `nombre`, `precio` e `imagen`. Inyecta el HTML de la tarjeta con `this.innerHTML`, incluyendo:
-
-- La imagen del producto con clase `.card-img`.
-- El nombre con `<h3>`.
-- El precio con clase `.precio`.
-- Un enlace "Ver Detalle" que apunta a `02-detalle.html?id={id}`.
-- Un botón "Al Carrito" con clase `.btn-agregar-carrito` y `data-id="{id}"`. Este `data-id` es capturado por la delegación de eventos en `01-app.js`.
-
-**Uso en JS:**
+**Uso:**
 ```javascript
 const tarjeta = document.createElement("product-card");
 tarjeta.setAttribute("id-prod", producto.id);
@@ -440,7 +414,7 @@ grid.appendChild(tarjeta);
 ## Credenciales de Acceso Admin
 
 ```
-Email:    fcaguileraj7@gmail.com
+Email:    admin@mail.com
 Password: 123456
 ```
 
