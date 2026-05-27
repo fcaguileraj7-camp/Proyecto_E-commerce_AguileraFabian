@@ -1,41 +1,26 @@
-// js/02-admin.js
-
-// --- 1. PROTECCIÓN DE RUTA (Guard) ---
 const sesionActiva = localStorage.getItem("sesionActiva");
 
-// Si no hay sesión activa, redirigimos inmediatamente al login
 if (!sesionActiva) {
   window.location.href = "03-login.html";
 }
 
-// --- 2. CERRAR SESIÓN ---
 const btnLogout = document.getElementById("btn-logout");
 
 btnLogout.addEventListener("click", () => {
-  // Eliminamos la bandera de sesión del localStorage
   localStorage.removeItem("sesionActiva");
-
-  // Redirigimos al login
   window.location.href = "03-login.html";
 });
 
-// js/02-admin.js (Continuación)
-
-// Importamos obtenerDatos y guardarDatos (asegúrate de que estén en la parte superior del archivo)
 import { obtenerDatos, guardarDatos } from './04-db.js';
 
-// --- 3. NAVEGACIÓN DEL DASHBOARD ---
 const adminContent = document.getElementById('admin-content');
 const tabCategorias = document.getElementById('tab-categorias');
 
-// Escuchamos el clic en el botón de Categorías
 tabCategorias.addEventListener('click', () => {
     renderModuloCategorias();
 });
 
-// Función para pintar la vista de Categorías
 function renderModuloCategorias() {
-    // Inyectamos el HTML dinámicamente usando Template Literals (las comillas invertidas ` `)
     adminContent.innerHTML = `
         <div class="modulo-header">
             <h2>Gestión de Categorías</h2>
@@ -73,87 +58,65 @@ function renderModuloCategorias() {
         </div>
     `;
 
-    // Una vez el HTML existe en el DOM, activamos la lógica del Modal
     activarLogicaCategorias();
 }
-
-// js/02-admin.js (Actualización del Módulo de Categorías)
 
 function activarLogicaCategorias() {
     const btnAgregar = document.getElementById('btn-agregar-categoria');
     const modal = document.getElementById('modal-categoria');
     const btnCerrarModal = document.getElementById('btn-cerrar-modal');
     const formCategoria = document.getElementById('form-categoria');
-    
-    // Variable para saber si estamos editando o creando
     let categoriaIdEditando = null;
 
-    // Cargar la lista de categorías apenas se abre el módulo
     listarCategorias();
 
-    // Mostrar el modal para CREAR nueva categoría
     btnAgregar.addEventListener('click', () => {
-        categoriaIdEditando = null; // Limpiamos el ID para asegurarnos de que es una creación
+        categoriaIdEditando = null;
         document.getElementById('modal-titulo').textContent = 'Nueva Categoría';
         formCategoria.reset();
         modal.style.display = 'flex';
     });
 
-    // Ocultar el modal
     btnCerrarModal.addEventListener('click', () => {
         modal.style.display = 'none';
         formCategoria.reset();
     });
 
-    // GUARDAR (Crear o Editar)
     formCategoria.addEventListener('submit', (e) => {
         e.preventDefault();
 
         const nombre = document.getElementById('cat-nombre').value.trim();
         const descripcion = document.getElementById('cat-descripcion').value.trim();
-        
-        // Traemos las categorías actuales
         let categorias = obtenerDatos('categorias');
 
         if (categoriaIdEditando) {
-            // --- MODO EDICIÓN ---
             categorias = categorias.map(cat => {
                 if (cat.id === categoriaIdEditando) {
-                    return { ...cat, nombre, descripcion }; // Actualizamos los campos
+                    return { ...cat, nombre, descripcion };
                 }
                 return cat;
             });
-            alert("¡Categoría actualizada con éxito!"); // Mensaje requerido
+            alert("¡Categoría actualizada con éxito!");
         } else {
-            // --- MODO CREACIÓN ---
-            // Creamos el nuevo objeto categoría
             const nuevaCategoria = {
-                id: Date.now(), // ID único basado en tiempo
+                id: Date.now(),
                 nombre: nombre,
                 descripcion: descripcion
             };
-            
-            // Agregamos al array (Carpeta 05-objetos / arrays)
             categorias.push(nuevaCategoria);
-            alert("¡Categoría guardada con éxito!"); // Mensaje requerido
+            alert("¡Categoría guardada con éxito!");
         }
 
-        // Guardamos de vuelta en localStorage
         guardarDatos('categorias', categorias);
-
-        // Refrescamos la interfaz
         modal.style.display = 'none';
         formCategoria.reset();
         listarCategorias();
     });
 
-    // ESCUCHAR CLICS EN LA TABLA (Editar y Eliminar)
-    // Usamos delegación de eventos para capturar los clics en los botones dinámicos
     document.getElementById('lista-categorias').addEventListener('click', (e) => {
-        const id = Number(e.target.dataset.id); // Capturamos el ID guardado en el botón
+        const id = Number(e.target.dataset.id);
 
         if (e.target.classList.contains('btn-editar-cat')) {
-            // Lógica de Editar
             const categorias = obtenerDatos('categorias');
             const catAEditar = categorias.find(cat => cat.id === id);
 
@@ -167,12 +130,9 @@ function activarLogicaCategorias() {
         }
 
         if (e.target.classList.contains('btn-eliminar-cat')) {
-            // Lógica de Eliminar con confirmación previa
             if (confirm("¿Estás seguro de que deseas eliminar esta categoría?")) {
                 const categorias = obtenerDatos('categorias');
-                // Filtramos para dejar por fuera la categoría que queremos borrar (Carpeta 03-ciclos/métodos)
                 const categoriasFiltradas = categorias.filter(cat => cat.id !== id);
-                
                 guardarDatos('categorias', categoriasFiltradas);
                 alert("Categoría eliminada correctamente.");
                 listarCategorias();
@@ -181,12 +141,10 @@ function activarLogicaCategorias() {
     });
 }
 
-// Función para leer del localStorage y renderizar la tabla
 function listarCategorias() {
     const listaCategorias = document.getElementById('lista-categorias');
     const categorias = obtenerDatos('categorias');
 
-    // Limpiamos la tabla antes de pintar para no duplicar datos
     listaCategorias.innerHTML = '';
 
     if (categorias.length === 0) {
@@ -194,7 +152,6 @@ function listarCategorias() {
         return;
     }
 
-    // Recorremos las categorías usando forEach (Carpeta 03-ciclos)
     categorias.forEach(cat => {
         const fila = document.createElement('tr');
         fila.innerHTML = `
@@ -209,11 +166,8 @@ function listarCategorias() {
     });
 }
 
-// js/02-admin.js (Continuación - Módulo de Productos)
-
 const tabProductos = document.getElementById('tab-productos');
 
-// Escuchamos el clic en la pestaña de Productos
 tabProductos.addEventListener('click', () => {
     renderModuloProductos();
 });
@@ -280,21 +234,16 @@ function renderModuloProductos() {
     activarLogicaProductos();
 }
 
-// js/02-admin.js (Continuación)
-
 function activarLogicaProductos() {
     const btnAgregar = document.getElementById('btn-agregar-producto');
     const modal = document.getElementById('modal-producto');
     const btnCerrarModal = document.getElementById('btn-cerrar-modal-prod');
     const formProducto = document.getElementById('form-producto');
-    
     let productoIdEditando = null;
 
-    // Inicializamos la vista
     cargarSelectCategorias();
     listarProductos();
 
-    // Mostrar modal CREAR
     btnAgregar.addEventListener('click', () => {
         productoIdEditando = null;
         document.getElementById('modal-prod-titulo').textContent = 'Nuevo Producto';
@@ -302,13 +251,11 @@ function activarLogicaProductos() {
         modal.style.display = 'flex';
     });
 
-    // Cerrar modal
     btnCerrarModal.addEventListener('click', () => {
         modal.style.display = 'none';
         formProducto.reset();
     });
 
-    // Enviar formulario (Crear / Editar)
     formProducto.addEventListener('submit', (e) => {
         e.preventDefault();
 
@@ -322,11 +269,9 @@ function activarLogicaProductos() {
         let productos = obtenerDatos('productos');
 
         if (productoIdEditando) {
-            // MODO EDICIÓN
             productos = productos.map(p => p.id === productoIdEditando ? { ...p, codigo, nombre, categoria, precio, imagen, descripcion } : p);
             alert("¡Producto actualizado!");
         } else {
-            // MODO CREACIÓN
             const nuevoProducto = { id: Date.now(), codigo, nombre, categoria, precio, imagen, descripcion };
             productos.push(nuevoProducto);
             alert("¡Producto creado!");
@@ -337,7 +282,6 @@ function activarLogicaProductos() {
         listarProductos();
     });
 
-    // Delegación de eventos para Editar/Eliminar en la tabla
     document.getElementById('lista-productos').addEventListener('click', (e) => {
         const id = Number(e.target.dataset.id);
 
@@ -367,7 +311,6 @@ function activarLogicaProductos() {
     });
 }
 
-// Llena el <select> con las categorías de la DB
 function cargarSelectCategorias() {
     const select = document.getElementById('prod-categoria');
     const categorias = obtenerDatos('categorias');
@@ -380,7 +323,6 @@ function cargarSelectCategorias() {
     });
 }
 
-// Renderiza la tabla de productos
 function listarProductos() {
     const lista = document.getElementById('lista-productos');
     const productos = obtenerDatos('productos');
@@ -408,11 +350,8 @@ function listarProductos() {
     });
 }
 
-// js/02-admin.js (Continuación - Módulo de Pedidos)
-
 const tabPedidos = document.getElementById('tab-pedidos');
 
-// Escuchamos el clic en la pestaña de Pedidos
 tabPedidos.addEventListener('click', () => {
     renderModuloPedidos();
 });
@@ -467,14 +406,12 @@ function activarLogicaPedidos() {
     const modal = document.getElementById('modal-pedido');
     const btnCerrarModal = document.getElementById('btn-cerrar-modal-pedido');
 
-    // Cerrar modal
     btnCerrarModal.addEventListener('click', () => {
         modal.style.display = 'none';
     });
 
     listarPedidos();
 
-    // Delegación de eventos en la tabla
     document.getElementById('lista-pedidos').addEventListener('click', (e) => {
         const id = Number(e.target.dataset.id);
 
@@ -500,11 +437,10 @@ function listarPedidos() {
     lista.innerHTML = '';
 
     if (pedidos.length === 0) {
-        lista.innerHTML = `<tr><td colspan="5" style="text-align: center;">Aún no hay pedidos registrados.</td></tr>`;
+        lista.innerHTML = `<tr><td colspan="6" style="text-align: center;">Aún no hay pedidos registrados.</td></tr>`;
         return;
     }
 
-    // ORDENAR POR FECHA (De más reciente a más antigua) como pide el requerimiento
     pedidos.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
 
     pedidos.forEach(pedido => {
@@ -536,7 +472,6 @@ function mostrarDetallePedido(id) {
     const pedido = pedidos.find(p => p.id === id);
 
     if (pedido) {
-        // Llenar datos del cliente
         document.getElementById('detalle-cliente').innerHTML = `
             <p><strong>Nombre:</strong> ${pedido.cliente.nombre}</p>
             <p><strong>Identificación:</strong> ${pedido.cliente.identificacion}</p>
@@ -545,7 +480,6 @@ function mostrarDetallePedido(id) {
             <p><strong>Dirección:</strong> ${pedido.cliente.direccion}</p>
         `;
 
-        // Llenar lista de productos
         const listaProductos = document.getElementById('detalle-productos');
         listaProductos.innerHTML = '';
         
@@ -555,7 +489,6 @@ function mostrarDetallePedido(id) {
             li.style.padding = "10px 0";
             li.style.display = "flex";
             li.style.justifyContent = "space-between";
-            
             li.innerHTML = `
                 <span>${prod.nombre} (x${prod.cantidad})</span>
                 <span>$${prod.precio * prod.cantidad}</span>
@@ -563,10 +496,8 @@ function mostrarDetallePedido(id) {
             listaProductos.appendChild(li);
         });
 
-        // Llenar total
         document.getElementById('detalle-total').textContent = pedido.total;
 
-        // Botón despachar
         const btnDespachar = document.getElementById('btn-despachar-pedido');
         btnDespachar.textContent = pedido.status === 'despachado' ? '✅ Ya despachado' : '🚚 Despachar';
         btnDespachar.disabled = pedido.status === 'despachado';
@@ -579,7 +510,6 @@ function mostrarDetallePedido(id) {
             document.getElementById('modal-pedido').style.display = 'none';
         };
 
-        // Mostrar modal
         document.getElementById('modal-pedido').style.display = 'flex';
     }
 }

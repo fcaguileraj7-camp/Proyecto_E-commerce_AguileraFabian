@@ -1,8 +1,6 @@
-// js/05-detalle.js
-// Importamos el Web Component
 import './components/nav-bar.js';
 import { obtenerDatos } from "./04-db.js";
-import {inicializarCarrito, agregarAlCarrito, actualizarContadorCarrito} from "./06-carrito.js";
+import { inicializarCarrito, agregarAlCarrito } from "./06-carrito.js";
 
 document.addEventListener("DOMContentLoaded", () => {
   inicializarCarrito();
@@ -10,23 +8,18 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function cargarDetalleProducto() {
-  // 1. Leer el ID de la URL
   const parametrosURL = new URLSearchParams(window.location.search);
-  const idProducto = Number(parametrosURL.get("id")); // Convertimos a número porque Date.now() es numérico
+  const idProducto = Number(parametrosURL.get("id"));
 
-  // Si alguien entra a la página sin un ID, lo devolvemos al inicio
   if (!idProducto) {
     window.location.href = "01-index.html";
     return;
   }
 
-  // 2. Buscar el producto en la base de datos
   const productos = obtenerDatos("productos");
   const productoEncontrado = productos.find((prod) => prod.id === idProducto);
-
   const contenedor = document.getElementById("contenedor-detalle");
 
-  // 3. Pintar el producto (o mostrar error si no existe)
   if (productoEncontrado) {
     contenedor.innerHTML = `
             <div style="display: flex; gap: 40px; flex-wrap: wrap;">
@@ -47,7 +40,6 @@ function cargarDetalleProducto() {
             </div>
         `;
 
-    // Aquí la lógica del carrito para el botón de esta página
     document.getElementById("btn-add-carrito").addEventListener("click", () => {
       agregarAlCarrito(productoEncontrado.id);
     });

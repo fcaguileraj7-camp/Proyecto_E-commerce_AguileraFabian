@@ -1,17 +1,10 @@
-// js/components/product-card.js
-
 class ProductCard extends HTMLElement {
   connectedCallback() {
-    // Obtenemos los datos inyectados
     const id = this.getAttribute("id-prod");
     const nombre = this.getAttribute("nombre");
     const precio = this.getAttribute("precio");
     const imagen = this.getAttribute("imagen");
 
-    // 🧠 TRAINER TIP (Test Prep):
-    // Eliminamos los estilos en línea (inline styles) y los reemplazamos por clases CSS.
-    // Esto cumple con el Principio de Responsabilidad Única (SRP):
-    // JS maneja la lógica y la estructura, CSS se encarga del diseño visual.
     this.innerHTML = `
             <div class="card">
                 <img src="${imagen}" alt="${nombre}" class="card-img">
