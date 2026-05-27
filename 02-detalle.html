@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del Producto — DRS-STORE</title>
+    <link rel="stylesheet" href="css/01-styles.css">
+</head>
+<body>
+    <nav-bar titulo="⬅ Volver a la Tienda" link-volver="01-index.html" ocultar-login></nav-bar>
+
+    <main class="container" id="contenedor-detalle">
+        <h2 style="text-align: center;">Cargando producto...</h2>
+    </main>
+
+    <script type="module" src="js/05-detalle.js"></script>
+
+    <div id="modal-carrito">
+      <div class="modal-carrito-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+          <h3 style="color:var(--silver-lt); font-weight:900; letter-spacing:-0.5px;">🛒 Tu Carrito</h3>
+          <button id="btn-cerrar-carrito" style="background:transparent; border:none; color:var(--muted); font-size:1.4rem; cursor:pointer; line-height:1;">&times;</button>
+        </div>
+        <div id="modal-carrito-body"></div>
+      </div>
+    </div>
+</body>
+</html>

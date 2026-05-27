@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DRS-STORE — Merch Oficial F1</title>
+    <link rel="stylesheet" href="css/01-styles.css">
+</head>
+<body>
+    <nav-bar titulo="DRS-STORE" link-volver="01-index.html"></nav-bar>
+
+    <section class="hero">
+        <div class="hero-content">
+            <span class="hero-tag">🏁 Temporada 2026</span>
+            <h2 class="hero-title">VIVE<br>LA<br>VELOCIDAD...</h2>
+            <p class="hero-sub">Merch oficial de Fórmula 1.<br>Representa a tu equipo en cada curva.</p>
+            <a href="#grid-productos" class="btn btn-warning hero-cta">Ver Colección</a>
+        </div>
+    </section>
+
+    <main class="container">
+        <section class="filtros">
+            <input type="text" id="buscar-producto" placeholder="Buscar producto o equipo..." class="form-control">
+            <select id="filtro-categoria" class="form-control">
+                <option value="">Todos los equipos</option>
+            </select>
+        </section>
+
+        <section id="grid-productos" class="grid-productos"></section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <span class="footer-brand">🏁 DRS-STORE</span>
+            <span class="footer-copy">© 2026 — Merch Oficial Fórmula 1</span>
+            <div class="footer-links">
+                <a href="#">Instagram</a>
+                <a href="#">TikTok</a>
+                <a href="#">X / Twitter</a>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="js/01-app.js"></script>
+
+    <div id="modal-carrito">
+      <div class="modal-carrito-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+          <h3 style="color:var(--silver-lt); font-weight:900; letter-spacing:-0.5px;">🛒 Tu Carrito</h3>
+          <button id="btn-cerrar-carrito" style="background:transparent; border:none; color:var(--muted); font-size:1.4rem; cursor:pointer; line-height:1;">&times;</button>
+        </div>
+        <div id="modal-carrito-body"></div>
+      </div>
+    </div>
+</body>
+</html>
