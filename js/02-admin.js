@@ -431,6 +431,7 @@ function renderModuloPedidos() {
                     <th>Cliente</th>
                     <th>Identificación</th>
                     <th>Total</th>
+                    <th>Estado</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
@@ -451,7 +452,10 @@ function renderModuloPedidos() {
                 
                 <h3 style="text-align: right;">Total: $<span id="detalle-total">0</span></h3>
                 
-                <button type="button" id="btn-cerrar-modal-pedido" style="width: 100%; margin-top: 15px;">Cerrar Detalle</button>
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button type="button" id="btn-despachar-pedido">🚚 Despachar</button>
+                    <button type="button" id="btn-cerrar-modal-pedido">Cerrar Detalle</button>
+                </div>
             </div>
         </div>
     `;
@@ -470,11 +474,21 @@ function activarLogicaPedidos() {
 
     listarPedidos();
 
-    // Delegación de eventos para ver el detalle en la tabla
+    // Delegación de eventos en la tabla
     document.getElementById('lista-pedidos').addEventListener('click', (e) => {
+        const id = Number(e.target.dataset.id);
+
         if (e.target.classList.contains('btn-ver-detalle')) {
-            const id = Number(e.target.dataset.id);
             mostrarDetallePedido(id);
+        }
+
+        if (e.target.classList.contains('btn-eliminar-pedido')) {
+            if (confirm('¿Seguro que deseas eliminar este pedido?')) {
+                let pedidos = obtenerDatos('pedidos');
+                pedidos = pedidos.filter(p => p.id !== id);
+                guardarDatos('pedidos', pedidos);
+                listarPedidos();
+            }
         }
     });
 }
@@ -495,9 +509,8 @@ function listarPedidos() {
 
     pedidos.forEach(pedido => {
         const tr = document.createElement('tr');
-        
-        // Formatear la fecha para que se vea bonita
         const fechaFormateada = new Date(pedido.fecha).toLocaleString();
+        const despachado = pedido.status === 'despachado';
 
         tr.innerHTML = `
             <td>${fechaFormateada}</td>
@@ -505,7 +518,13 @@ function listarPedidos() {
             <td>${pedido.cliente.identificacion}</td>
             <td>$${pedido.total}</td>
             <td>
+                <span class="badge-status ${despachado ? 'badge-despachado' : 'badge-pendiente'}">
+                    ${despachado ? '🚚 Despachado' : '⏳ Pendiente'}
+                </span>
+            </td>
+            <td>
                 <button class="btn-ver-detalle" data-id="${pedido.id}">Ver Detalles</button>
+                <button class="btn-eliminar-pedido" data-id="${pedido.id}">Eliminar</button>
             </td>
         `;
         lista.appendChild(tr);
@@ -546,6 +565,19 @@ function mostrarDetallePedido(id) {
 
         // Llenar total
         document.getElementById('detalle-total').textContent = pedido.total;
+
+        // Botón despachar
+        const btnDespachar = document.getElementById('btn-despachar-pedido');
+        btnDespachar.textContent = pedido.status === 'despachado' ? '✅ Ya despachado' : '🚚 Despachar';
+        btnDespachar.disabled = pedido.status === 'despachado';
+
+        btnDespachar.onclick = () => {
+            let pedidos = obtenerDatos('pedidos');
+            pedidos = pedidos.map(p => p.id === id ? { ...p, status: 'despachado' } : p);
+            guardarDatos('pedidos', pedidos);
+            listarPedidos();
+            document.getElementById('modal-pedido').style.display = 'none';
+        };
 
         // Mostrar modal
         document.getElementById('modal-pedido').style.display = 'flex';

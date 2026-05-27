@@ -1055,6 +1055,70 @@ body {
 
 #detalle-total { color: var(--orange); font-weight: 900; }
 
+/* Botón despachar en modal */
+#btn-despachar-pedido {
+    flex: 1;
+    padding: 11px 24px;
+    background: var(--success);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, opacity 0.2s;
+    font-family: inherit;
+}
+
+#btn-despachar-pedido:hover:not(:disabled) { background: #059669; }
+
+#btn-despachar-pedido:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Badges de estado en tabla de pedidos */
+.badge-status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.badge-pendiente {
+    background: rgba(232, 0, 45, 0.12);
+    color: var(--orange);
+    border: 1px solid rgba(232, 0, 45, 0.3);
+}
+
+.badge-despachado {
+    background: rgba(16, 185, 129, 0.12);
+    color: #10B981;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+/* Botón eliminar pedido en tabla */
+.btn-eliminar-pedido {
+    padding: 6px 14px;
+    background: transparent;
+    color: var(--danger);
+    border: 1.5px solid rgba(232, 0, 45, 0.3);
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: 6px;
+    transition: background 0.2s, color 0.2s;
+    font-family: inherit;
+}
+
+.btn-eliminar-pedido:hover {
+    background: var(--danger);
+    color: white;
+}
+
 /* ============================================
    FOOTER
    ============================================ */
