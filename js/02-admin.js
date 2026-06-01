@@ -1,9 +1,26 @@
+// ============================================================
+// 02-admin.js — Panel de Administración (04-admin.html)
+// ============================================================
+// Módulo más extenso del proyecto. Controla los tres módulos
+// del dashboard: Categorías, Productos y Pedidos.
+// Arquitectura: cada tab reemplaza el innerHTML de #admin-content
+// con el HTML del módulo, luego activa su lógica con JS.
+// ============================================================
+
+// --- Protección de ruta ---
+// Este código se ejecuta ANTES del DOMContentLoaded porque está
+// en el nivel superior del módulo (no dentro de ninguna función).
+// Si no hay sesión activa, redirige al login inmediatamente.
+// Esto evita que alguien acceda a 04-admin.html directamente por URL.
 const sesionActiva = localStorage.getItem("sesionActiva");
 
 if (!sesionActiva) {
   window.location.href = "03-login.html";
 }
 
+// --- Cierre de sesión ---
+// Elimina la clave "sesionActiva" del localStorage y redirige al login.
+// Sin esta clave, la protección de ruta de arriba bloqueará el acceso.
 const btnLogout = document.getElementById("btn-logout");
 
 btnLogout.addEventListener("click", () => {
@@ -13,13 +30,24 @@ btnLogout.addEventListener("click", () => {
 
 import { obtenerDatos, guardarDatos } from './04-db.js';
 
+// Referencias a elementos del DOM que se usan en múltiples funciones
 const adminContent = document.getElementById('admin-content');
 const tabCategorias = document.getElementById('tab-categorias');
+
+// ============================================================
+// MÓDULO DE CATEGORÍAS
+// ============================================================
 
 tabCategorias.addEventListener('click', () => {
     renderModuloCategorias();
 });
 
+// ------------------------------------------------------------
+// renderModuloCategorias()
+// Inyecta el HTML del módulo (tabla + modal) en #admin-content.
+// Luego llama a activarLogicaCategorias() para registrar los eventos.
+// Patrón: separar la estructura HTML de la lógica JS.
+// ------------------------------------------------------------
 function renderModuloCategorias() {
     adminContent.innerHTML = `
         <div class="modulo-header">
@@ -61,27 +89,39 @@ function renderModuloCategorias() {
     activarLogicaCategorias();
 }
 
+// ------------------------------------------------------------
+// activarLogicaCategorias()
+// Registra todos los eventos del módulo de categorías.
+// Variable clave: categoriaIdEditando
+//   - null → el form está en modo CREAR
+//   - número → el form está en modo EDITAR (guarda el id de la cat a editar)
+// ------------------------------------------------------------
 function activarLogicaCategorias() {
     const btnAgregar = document.getElementById('btn-agregar-categoria');
     const modal = document.getElementById('modal-categoria');
     const btnCerrarModal = document.getElementById('btn-cerrar-modal');
     const formCategoria = document.getElementById('form-categoria');
+
+    // Variable de estado: controla si el form crea o edita
     let categoriaIdEditando = null;
 
-    listarCategorias();
+    listarCategorias(); // Pinta la tabla al cargar el módulo
 
+    // Abrir modal en modo CREAR
     btnAgregar.addEventListener('click', () => {
-        categoriaIdEditando = null;
+        categoriaIdEditando = null;          // Resetea el modo a "crear"
         document.getElementById('modal-titulo').textContent = 'Nueva Categoría';
-        formCategoria.reset();
+        formCategoria.reset();               // Limpia los inputs del form
         modal.style.display = 'flex';
     });
 
+    // Cerrar modal sin guardar
     btnCerrarModal.addEventListener('click', () => {
         modal.style.display = 'none';
         formCategoria.reset();
     });
 
+    // Submit del formulario: maneja tanto CREAR como EDITAR
     formCategoria.addEventListener('submit', (e) => {
         e.preventDefault();
 
@@ -90,6 +130,10 @@ function activarLogicaCategorias() {
         let categorias = obtenerDatos('categorias');
 
         if (categoriaIdEditando) {
+            // --- Modo EDITAR: Array.map() ---
+            // Recorre el array y reemplaza la categoría que coincide con el id.
+            // Spread operator {...cat} copia todas las propiedades y las sobreescribe
+            // con los nuevos valores de nombre y descripcion.
             categorias = categorias.map(cat => {
                 if (cat.id === categoriaIdEditando) {
                     return { ...cat, nombre, descripcion };
@@ -98,6 +142,8 @@ function activarLogicaCategorias() {
             });
             alert("¡Categoría actualizada con éxito!");
         } else {
+            // --- Modo CREAR: Array.push() ---
+            // Date.now() genera un ID único basado en el timestamp actual
             const nuevaCategoria = {
                 id: Date.now(),
                 nombre: nombre,
@@ -110,18 +156,23 @@ function activarLogicaCategorias() {
         guardarDatos('categorias', categorias);
         modal.style.display = 'none';
         formCategoria.reset();
-        listarCategorias();
+        listarCategorias(); // Re-renderiza la tabla con los datos actualizados
     });
 
+    // --- Delegación de eventos en la tabla ---
+    // Un listener en el tbody captura clics en los botones de cada fila.
+    // data-id en cada botón identifica qué categoría se quiere editar/eliminar.
     document.getElementById('lista-categorias').addEventListener('click', (e) => {
         const id = Number(e.target.dataset.id);
 
         if (e.target.classList.contains('btn-editar-cat')) {
             const categorias = obtenerDatos('categorias');
+
+            // .find() busca la categoría por id para pre-llenar el formulario
             const catAEditar = categorias.find(cat => cat.id === id);
 
             if (catAEditar) {
-                categoriaIdEditando = catAEditar.id;
+                categoriaIdEditando = catAEditar.id; // Activa el modo EDITAR
                 document.getElementById('modal-titulo').textContent = 'Editar Categoría';
                 document.getElementById('cat-nombre').value = catAEditar.nombre;
                 document.getElementById('cat-descripcion').value = catAEditar.descripcion;
@@ -132,6 +183,8 @@ function activarLogicaCategorias() {
         if (e.target.classList.contains('btn-eliminar-cat')) {
             if (confirm("¿Estás seguro de que deseas eliminar esta categoría?")) {
                 const categorias = obtenerDatos('categorias');
+
+                // Array.filter() crea un nuevo array excluyendo la categoría eliminada
                 const categoriasFiltradas = categorias.filter(cat => cat.id !== id);
                 guardarDatos('categorias', categoriasFiltradas);
                 alert("Categoría eliminada correctamente.");
@@ -141,11 +194,16 @@ function activarLogicaCategorias() {
     });
 }
 
+// ------------------------------------------------------------
+// listarCategorias()
+// Renderiza las filas de la tabla de categorías.
+// Cada fila tiene botones con data-id para identificar el registro.
+// ------------------------------------------------------------
 function listarCategorias() {
     const listaCategorias = document.getElementById('lista-categorias');
     const categorias = obtenerDatos('categorias');
 
-    listaCategorias.innerHTML = '';
+    listaCategorias.innerHTML = ''; // Limpia antes de re-pintar
 
     if (categorias.length === 0) {
         listaCategorias.innerHTML = `<tr><td colspan="3" style="text-align: center;">No hay categorías registradas.</td></tr>`;
@@ -154,6 +212,7 @@ function listarCategorias() {
 
     categorias.forEach(cat => {
         const fila = document.createElement('tr');
+        // data-id="${cat.id}" es el atributo que lee e.target.dataset.id en el listener
         fila.innerHTML = `
             <td>${cat.nombre}</td>
             <td>${cat.descripcion}</td>
@@ -165,6 +224,13 @@ function listarCategorias() {
         listaCategorias.appendChild(fila);
     });
 }
+
+// ============================================================
+// MÓDULO DE PRODUCTOS
+// ============================================================
+// Misma arquitectura que categorías.
+// Diferencia: el formulario tiene más campos y un <select>
+// de categorías que se puebla dinámicamente.
 
 const tabProductos = document.getElementById('tab-productos');
 
@@ -239,9 +305,9 @@ function activarLogicaProductos() {
     const modal = document.getElementById('modal-producto');
     const btnCerrarModal = document.getElementById('btn-cerrar-modal-prod');
     const formProducto = document.getElementById('form-producto');
-    let productoIdEditando = null;
+    let productoIdEditando = null; // null = crear, número = editar
 
-    cargarSelectCategorias();
+    cargarSelectCategorias(); // Puebla el <select> con las categorías existentes
     listarProductos();
 
     btnAgregar.addEventListener('click', () => {
@@ -259,19 +325,23 @@ function activarLogicaProductos() {
     formProducto.addEventListener('submit', (e) => {
         e.preventDefault();
 
+        // Lee todos los campos del formulario
         const codigo = document.getElementById('prod-codigo').value.trim();
         const nombre = document.getElementById('prod-nombre').value.trim();
         const categoria = document.getElementById('prod-categoria').value;
-        const precio = Number(document.getElementById('prod-precio').value);
+        const precio = Number(document.getElementById('prod-precio').value); // String → Number
         const imagen = document.getElementById('prod-imagen').value.trim();
         const descripcion = document.getElementById('prod-descripcion').value.trim();
 
         let productos = obtenerDatos('productos');
 
         if (productoIdEditando) {
+            // Editar: .map() reemplaza el producto que coincide con el id
+            // Shorthand properties: { codigo } equivale a { codigo: codigo }
             productos = productos.map(p => p.id === productoIdEditando ? { ...p, codigo, nombre, categoria, precio, imagen, descripcion } : p);
             alert("¡Producto actualizado!");
         } else {
+            // Crear: construye el objeto y lo agrega al array
             const nuevoProducto = { id: Date.now(), codigo, nombre, categoria, precio, imagen, descripcion };
             productos.push(nuevoProducto);
             alert("¡Producto creado!");
@@ -286,6 +356,7 @@ function activarLogicaProductos() {
         const id = Number(e.target.dataset.id);
 
         if (e.target.classList.contains('btn-editar-prod')) {
+            // .find() busca el producto para pre-llenar el formulario
             const p = obtenerDatos('productos').find(prod => prod.id === id);
             if (p) {
                 productoIdEditando = p.id;
@@ -303,6 +374,7 @@ function activarLogicaProductos() {
         if (e.target.classList.contains('btn-eliminar-prod')) {
             if (confirm("¿Seguro que deseas eliminar este producto?")) {
                 let productos = obtenerDatos('productos');
+                // .filter() excluye el producto con el id seleccionado
                 productos = productos.filter(prod => prod.id !== id);
                 guardarDatos('productos', productos);
                 listarProductos();
@@ -311,6 +383,13 @@ function activarLogicaProductos() {
     });
 }
 
+// ------------------------------------------------------------
+// cargarSelectCategorias()
+// Puebla el <select> del formulario de productos con las
+// categorías existentes en localStorage.
+// Se llama cada vez que se abre el módulo de productos para
+// que refleje las categorías actuales.
+// ------------------------------------------------------------
 function cargarSelectCategorias() {
     const select = document.getElementById('prod-categoria');
     const categorias = obtenerDatos('categorias');
@@ -349,6 +428,10 @@ function listarProductos() {
         lista.appendChild(tr);
     });
 }
+
+// ============================================================
+// MÓDULO DE PEDIDOS
+// ============================================================
 
 const tabPedidos = document.getElementById('tab-pedidos');
 
@@ -412,6 +495,7 @@ function activarLogicaPedidos() {
 
     listarPedidos();
 
+    // Delegación de eventos en la tabla de pedidos
     document.getElementById('lista-pedidos').addEventListener('click', (e) => {
         const id = Number(e.target.dataset.id);
 
@@ -430,6 +514,12 @@ function activarLogicaPedidos() {
     });
 }
 
+// ------------------------------------------------------------
+// listarPedidos()
+// Renderiza la tabla de pedidos ordenada de más reciente a más antiguo.
+// Usa .sort() con comparación de fechas convertidas a objetos Date.
+// Muestra un badge de color según el status del pedido.
+// ------------------------------------------------------------
 function listarPedidos() {
     const lista = document.getElementById('lista-pedidos');
     let pedidos = obtenerDatos('pedidos');
@@ -441,10 +531,19 @@ function listarPedidos() {
         return;
     }
 
+    // --- Array.sort() ---
+    // Ordena el array IN PLACE (modifica el original).
+    // La función comparadora devuelve:
+    //   negativo → a va antes que b
+    //   positivo → b va antes que a
+    //   0 → igual
+    // new Date(string) convierte el string ISO a objeto Date para comparar.
+    // b - a → orden descendente (más reciente primero)
     pedidos.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
 
     pedidos.forEach(pedido => {
         const tr = document.createElement('tr');
+        // toLocaleString() formatea la fecha según la configuración regional del navegador
         const fechaFormateada = new Date(pedido.fecha).toLocaleString();
         const despachado = pedido.status === 'despachado';
 
@@ -467,11 +566,20 @@ function listarPedidos() {
     });
 }
 
+// ------------------------------------------------------------
+// mostrarDetallePedido(id)
+// Busca el pedido por id, llena el modal con sus datos y
+// configura el botón "Despachar".
+// Si el pedido ya está despachado, deshabilita el botón.
+// ------------------------------------------------------------
 function mostrarDetallePedido(id) {
     const pedidos = obtenerDatos('pedidos');
+
+    // .find() busca el pedido por id
     const pedido = pedidos.find(p => p.id === id);
 
     if (pedido) {
+        // Llena la sección de datos del cliente
         document.getElementById('detalle-cliente').innerHTML = `
             <p><strong>Nombre:</strong> ${pedido.cliente.nombre}</p>
             <p><strong>Identificación:</strong> ${pedido.cliente.identificacion}</p>
@@ -480,6 +588,7 @@ function mostrarDetallePedido(id) {
             <p><strong>Dirección:</strong> ${pedido.cliente.direccion}</p>
         `;
 
+        // Renderiza la lista de productos del pedido
         const listaProductos = document.getElementById('detalle-productos');
         listaProductos.innerHTML = '';
         
@@ -498,15 +607,20 @@ function mostrarDetallePedido(id) {
 
         document.getElementById('detalle-total').textContent = pedido.total;
 
+        // Configura el botón despachar según el estado actual del pedido
         const btnDespachar = document.getElementById('btn-despachar-pedido');
         btnDespachar.textContent = pedido.status === 'despachado' ? '✅ Ya despachado' : '🚚 Despachar';
-        btnDespachar.disabled = pedido.status === 'despachado';
+        btnDespachar.disabled = pedido.status === 'despachado'; // Deshabilita si ya fue despachado
 
+        // onclick se reasigna cada vez para que capture el id correcto del pedido actual
         btnDespachar.onclick = () => {
             let pedidos = obtenerDatos('pedidos');
+
+            // .map() actualiza solo el pedido con el id correspondiente
+            // Spread + override: copia todas las propiedades y sobreescribe "status"
             pedidos = pedidos.map(p => p.id === id ? { ...p, status: 'despachado' } : p);
             guardarDatos('pedidos', pedidos);
-            listarPedidos();
+            listarPedidos(); // Refresca la tabla para mostrar el nuevo badge
             document.getElementById('modal-pedido').style.display = 'none';
         };
 

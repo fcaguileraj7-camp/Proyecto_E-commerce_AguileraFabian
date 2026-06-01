@@ -2,33 +2,84 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <!-- viewport: hace que el diseño responsivo funcione en móviles.
+         width=device-width → el ancho del viewport = ancho real del dispositivo.
+         initial-scale=1.0 → sin zoom inicial. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DRS-STORE — Merch Oficial F1</title>
+    <!-- Único archivo CSS del proyecto. Contiene todos los estilos globales. -->
     <link rel="stylesheet" href="css/01-styles.css">
 </head>
 <body>
+
+    <!-- =====================================================
+         WEB COMPONENT <nav-bar>
+         Etiqueta HTML personalizada definida en js/components/nav-bar.js.
+         El navegador la reemplaza con el HTML del componente al cargar.
+         Atributos que lee el componente:
+           titulo       → texto del logo/enlace principal
+           link-volver  → href del logo (a dónde lleva al hacer clic)
+         Sin "ocultar-login" → muestra el enlace "Admin Login" en la navbar.
+    ====================================================== -->
     <nav-bar titulo="DRS-STORE" link-volver="01-index.html"></nav-bar>
 
+    <!-- =====================================================
+         SECCIÓN HERO
+         Banner visual de bienvenida. Solo tiene contenido estático.
+         El botón CTA usa href="#grid-productos" para hacer scroll
+         suave hasta la sección del catálogo (ancla interna).
+    ====================================================== -->
     <section class="hero">
         <div class="hero-content">
             <span class="hero-tag">🏁 Temporada 2026</span>
             <h2 class="hero-title">VIVE<br>LA<br>VELOCIDAD...</h2>
             <p class="hero-sub">Merch oficial de Fórmula 1.<br>Representa a tu equipo en cada curva.</p>
+            <!-- href="#grid-productos" → scroll hasta el elemento con id="grid-productos" -->
             <a href="#grid-productos" class="btn btn-warning hero-cta">Ver Colección</a>
         </div>
     </section>
 
+    <!-- =====================================================
+         SECCIÓN PRINCIPAL — Filtros + Catálogo
+    ====================================================== -->
     <main class="container">
+
+        <!-- FILTROS
+             Estos dos elementos son leídos por 01-app.js en renderizarProductos().
+             Cada vez que cambian, se re-renderiza el catálogo filtrado.
+
+             id="buscar-producto" → escuchado con evento "input" (cada tecla)
+             id="filtro-categoria" → escuchado con evento "change" (al seleccionar)
+             El <option value=""> es la opción "Todos" — value vacío = sin filtro de categoría.
+             Las demás opciones las inyecta cargarFiltroCategorias() en 01-app.js. -->
         <section class="filtros">
-            <input type="text" id="buscar-producto" placeholder="Buscar producto o equipo..." class="form-control">
+            <input
+                type="text"
+                id="buscar-producto"
+                placeholder="Buscar producto o equipo..."
+                class="form-control"
+            >
             <select id="filtro-categoria" class="form-control">
+                <!-- Esta opción siempre está en el HTML.
+                     value="" → en renderizarProductos() la condición
+                     categoriaSeleccionada === "" devuelve true para todos los productos -->
                 <option value="">Todos los equipos</option>
+                <!-- Las demás opciones se agregan dinámicamente desde 01-app.js -->
             </select>
         </section>
 
+        <!-- GRID DE PRODUCTOS
+             Contenedor vacío en el HTML. 01-app.js lo llena dinámicamente
+             con Web Components <product-card> al cargar y al filtrar.
+             También es el padre del listener de delegación de eventos
+             para los botones "Al Carrito". -->
         <section id="grid-productos" class="grid-productos"></section>
+
     </main>
 
+    <!-- =====================================================
+         FOOTER — Estático, solo visual
+    ====================================================== -->
     <footer class="footer">
         <div class="footer-inner">
             <span class="footer-brand">🏁 DRS-STORE</span>
@@ -41,16 +92,42 @@
         </div>
     </footer>
 
+    <!-- =====================================================
+         SCRIPT PRINCIPAL
+         type="module" es obligatorio para usar import/export (ES6 modules).
+         Sin este atributo, los import de 01-app.js fallarían.
+         Los módulos se cargan de forma diferida (como defer) por defecto.
+         Se coloca ANTES del modal para que el JS pueda encontrar
+         el #modal-carrito cuando se ejecute.
+    ====================================================== -->
     <script type="module" src="js/01-app.js"></script>
 
+    <!-- =====================================================
+         MODAL DEL CARRITO
+         Estructura fija del modal. El contenido interno (#modal-carrito-body)
+         es generado dinámicamente por _renderizarModalCarrito() en 06-carrito.js.
+
+         id="modal-carrito"      → el CSS lo oculta por defecto.
+                                   06-carrito.js le agrega la clase "abierto" para mostrarlo.
+                                   También es el fondo oscuro: clic aquí cierra el modal.
+         .modal-carrito-box      → el panel blanco/oscuro interior del modal.
+         id="btn-cerrar-carrito" → botón X. 06-carrito.js escucha clic en este id.
+         id="modal-carrito-body" → contenedor vacío donde se inyecta el HTML del carrito
+                                   (items, total, formulario de envío).
+         IMPORTANTE: este bloque es IDÉNTICO en 01-index.html y 02-detalle.html.
+         06-carrito.js funciona en ambas páginas porque busca los mismos ids.
+    ====================================================== -->
     <div id="modal-carrito">
       <div class="modal-carrito-box">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
           <h3 style="color:var(--silver-lt); font-weight:900; letter-spacing:-0.5px;">🛒 Tu Carrito</h3>
+          <!-- &times; es la entidad HTML para el símbolo × (botón cerrar) -->
           <button id="btn-cerrar-carrito" style="background:transparent; border:none; color:var(--muted); font-size:1.4rem; cursor:pointer; line-height:1;">&times;</button>
         </div>
+        <!-- Vacío en el HTML. 06-carrito.js inyecta aquí los items o el estado vacío -->
         <div id="modal-carrito-body"></div>
       </div>
     </div>
+
 </body>
 </html>

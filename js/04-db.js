@@ -1,11 +1,33 @@
+// ============================================================
+// 04-db.js — Módulo de Base de Datos (localStorage)
+// ============================================================
+// Este archivo es el ÚNICO punto de contacto con localStorage.
+// Todos los demás módulos importan sus funciones para leer/escribir.
+// Patrón: simula una base de datos con colecciones (arrays JSON).
+// ============================================================
+
+// ------------------------------------------------------------
+// inicializarDB()
+// Se llama UNA VEZ al arrancar la app (en 01-app.js).
+// Verifica si cada "tabla" ya existe en localStorage.
+// Si NO existe → la crea con datos semilla.
+// Si YA existe → no hace nada (respeta los datos del usuario).
+// CONCEPTO CLAVE: localStorage.getItem() devuelve null si la
+// clave no existe, por eso el if (!...) funciona como guardia.
+// ------------------------------------------------------------
 export function inicializarDB() {
+  // --- Usuarios ---
+  // Solo hay un admin. Se guarda como array para poder escalar.
   if (!localStorage.getItem("usuarios")) {
     const usuarios = [
       { email: "admin@mail.com", password: "123456", rol: "admin" },
     ];
     localStorage.setItem("usuarios", JSON.stringify(usuarios));
+    // JSON.stringify convierte el array JS → string para guardarlo
   }
 
+  // --- Categorías semilla ---
+  // Tres equipos de F1 como categorías iniciales del catálogo.
   if (!localStorage.getItem("categorias")) {
     const categorias = [
       { id: 1700000000001, nombre: "Red Bull Racing", descripcion: "Merch oficial del equipo campeón" },
@@ -15,6 +37,10 @@ export function inicializarDB() {
     localStorage.setItem("categorias", JSON.stringify(categorias));
   }
 
+  // --- Productos semilla ---
+  // 5 productos distribuidos entre las 3 categorías.
+  // Los IDs son números fijos (no Date.now()) para que sean
+  // consistentes entre sesiones y coincidan con los pedidos semilla.
   if (!localStorage.getItem("productos")) {
     const productos = [
       {
@@ -66,12 +92,15 @@ export function inicializarDB() {
     localStorage.setItem("productos", JSON.stringify(productos));
   }
 
+  // --- Pedidos semilla ---
+  // Dos pedidos de ejemplo: uno despachado y uno pendiente.
+  // Muestran los dos posibles valores del campo "status".
   if (!localStorage.getItem("pedidos")) {
     const pedidos = [
       {
         id: 1700000000020,
-        fecha: "2025-03-10T14:22:00.000Z",
-        status: "despachado",
+        fecha: "2025-03-10T14:22:00.000Z", // Formato ISO 8601
+        status: "despachado",              // Valores posibles: "pendiente" | "despachado"
         cliente: {
           nombre: "Carlos Ramírez",
           identificacion: "1023456789",
@@ -106,11 +135,24 @@ export function inicializarDB() {
   }
 }
 
+// ------------------------------------------------------------
+// obtenerDatos(clave)
+// Lee y parsea un array desde localStorage.
+// JSON.parse convierte el string guardado → array/objeto JS.
+// Si la clave no existe devuelve [] para evitar errores al iterar.
+// CONCEPTO CLAVE: operador ternario → condición ? valorSi : valorNo
+// ------------------------------------------------------------
 export function obtenerDatos(clave) {
   const datos = localStorage.getItem(clave);
   return datos ? JSON.parse(datos) : [];
 }
 
+// ------------------------------------------------------------
+// guardarDatos(clave, datos)
+// Serializa y guarda un array en localStorage.
+// Siempre recibe el array COMPLETO y lo sobreescribe.
+// Patrón de uso: leer → modificar en memoria → guardar todo.
+// ------------------------------------------------------------
 export function guardarDatos(clave, datos) {
   localStorage.setItem(clave, JSON.stringify(datos));
 }

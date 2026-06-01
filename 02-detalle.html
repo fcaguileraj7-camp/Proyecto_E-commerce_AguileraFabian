@@ -4,17 +4,56 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detalle del Producto — DRS-STORE</title>
+    <!-- Mismo CSS que el resto del proyecto. Un solo archivo para todo. -->
     <link rel="stylesheet" href="css/01-styles.css">
 </head>
 <body>
+
+    <!-- =====================================================
+         WEB COMPONENT <nav-bar>
+         Mismo componente que en 01-index.html pero con diferencias:
+
+         titulo="⬅ Volver a la Tienda" → el logo actúa como botón de regreso
+         link-volver="01-index.html"   → al hacer clic en el logo, vuelve al catálogo
+         ocultar-login (sin valor)     → atributo booleano. Su sola presencia hace que
+                                         el componente oculte el enlace "Admin Login".
+                                         nav-bar.js lo detecta con hasAttribute("ocultar-login").
+    ====================================================== -->
     <nav-bar titulo="⬅ Volver a la Tienda" link-volver="01-index.html" ocultar-login></nav-bar>
 
+    <!-- =====================================================
+         CONTENEDOR DEL DETALLE
+         Empieza con un texto de carga visible mientras el JS procesa.
+         05-detalle.js reemplaza completamente su innerHTML con el
+         HTML del producto encontrado (o con el mensaje de error).
+
+         El id="contenedor-detalle" es el punto de inyección que
+         busca 05-detalle.js con document.getElementById("contenedor-detalle").
+
+         El producto a mostrar se determina leyendo el parámetro "id"
+         de la URL: 02-detalle.html?id=1700000000010
+         05-detalle.js usa URLSearchParams para leer ese valor.
+    ====================================================== -->
     <main class="container" id="contenedor-detalle">
+        <!-- Texto provisional. Se reemplaza en cuanto carga 05-detalle.js -->
         <h2 style="text-align: center;">Cargando producto...</h2>
     </main>
 
+    <!-- =====================================================
+         SCRIPT DE DETALLE
+         type="module" → necesario para los import/export de ES6.
+         05-detalle.js importa: nav-bar.js, 04-db.js y 06-carrito.js.
+    ====================================================== -->
     <script type="module" src="js/05-detalle.js"></script>
 
+    <!-- =====================================================
+         MODAL DEL CARRITO
+         Bloque IDÉNTICO al de 01-index.html.
+         Se repite en esta página para que el carrito funcione
+         también desde la vista de detalle.
+         06-carrito.js busca los mismos ids en ambas páginas:
+           #modal-carrito, #btn-cerrar-carrito, #modal-carrito-body
+    ====================================================== -->
     <div id="modal-carrito">
       <div class="modal-carrito-box">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
@@ -24,5 +63,6 @@
         <div id="modal-carrito-body"></div>
       </div>
     </div>
+
 </body>
 </html>

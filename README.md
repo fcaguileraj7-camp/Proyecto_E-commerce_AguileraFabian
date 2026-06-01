@@ -420,6 +420,136 @@ Password: 123456
 
 ---
 
+## Preparación para el Test
+
+### Conceptos JavaScript que debes dominar
+
+Estos son los métodos de array y conceptos que aparecen en el proyecto. El profesor puede pedirte que los uses o modifiques:
+
+| Método / Concepto | Dónde se usa en el proyecto | Qué hace |
+|---|---|---|
+| `array.filter()` | Filtrar productos, eliminar items del carrito, eliminar pedidos | Devuelve nuevo array con elementos que pasan la condición |
+| `array.find()` | Buscar producto por id, buscar usuario en login | Devuelve el primer elemento que cumple la condición o `undefined` |
+| `array.findIndex()` | Verificar si un producto ya está en el carrito | Como `find()` pero devuelve el índice (-1 si no existe) |
+| `array.map()` | Editar categorías, editar productos, despachar pedidos, cambiar cantidades | Devuelve nuevo array transformando cada elemento |
+| `array.forEach()` | Renderizar listas, crear `<option>` en selects | Itera sin devolver nada |
+| `array.push()` | Crear categoría, crear producto, guardar pedido | Agrega elemento al final del array |
+| `array.sort()` | Ordenar pedidos por fecha | Ordena el array in-place |
+| `array.reduce()` | Calcular total del carrito, contar items | Acumula un valor recorriendo el array |
+| `array.map().join("")` | Generar HTML de items del carrito | Convierte array en string HTML |
+| Spread operator `{...obj}` | Editar sin mutar el original, agregar al carrito | Copia propiedades de un objeto |
+| `Date.now()` | Generar IDs únicos | Timestamp en milisegundos |
+| `new Date().toISOString()` | Fecha del pedido | Formato estándar de fecha |
+| `URLSearchParams` | Leer `?id=` de la URL en detalle | Parsea los parámetros de la URL |
+| Delegación de eventos | Botones en tablas y grid de productos | Un listener en el padre captura eventos de hijos dinámicos |
+| `e.preventDefault()` | Forms y enlaces del carrito | Cancela el comportamiento nativo del navegador |
+| `localStorage` | Todo el proyecto | Persistencia de datos en el navegador |
+| `JSON.stringify / parse` | `guardarDatos` / `obtenerDatos` | Serializar y deserializar objetos JS |
+| Módulos ES6 `import/export` | Todos los archivos JS | Separar código en archivos reutilizables |
+| Web Components | `nav-bar`, `product-card` | Etiquetas HTML personalizadas con lógica propia |
+| Template literals `` ` ` `` | Generación de HTML dinámico | Strings multilínea con interpolación `${}` |
+
+---
+
+### Posibles ejercicios del test
+
+El profesor suele pedir agregar o modificar una funcionalidad. Estos son ejercicios acordes a 2h 30m de trabajo:
+
+---
+
+#### Ejercicio tipo A — Ordenar productos por precio
+
+**Enunciado probable:** *"Agrega un select que permita ordenar los productos de menor a mayor precio y de mayor a menor."*
+
+Dónde tocar: `01-index.html` (agregar el `<select>`) y `01-app.js` (modificar `renderizarProductos`).
+
+```javascript
+// En renderizarProductos(), después del filter, agregar:
+const orden = document.getElementById("ordenar-precio").value;
+if (orden === "asc")  productosFiltrados.sort((a, b) => a.precio - b.precio);
+if (orden === "desc") productosFiltrados.sort((a, b) => b.precio - a.precio);
+```
+
+---
+
+#### Ejercicio tipo B — Contador de pedidos pendientes en el tab
+
+**Enunciado probable:** *"Muestra cuántos pedidos están pendientes en el botón del tab de pedidos."*
+
+Dónde tocar: `02-admin.js`, en `listarPedidos()` o al cargar el módulo.
+
+```javascript
+// Al final de listarPedidos(), agregar:
+const pendientes = pedidos.filter(p => p.status === 'pendiente').length;
+document.getElementById('tab-pedidos').textContent = `Pedidos (${pendientes} pendientes)`;
+```
+
+---
+
+#### Ejercicio tipo C — Campo "stock" en productos
+
+**Enunciado probable:** *"Agrega un campo de stock a los productos. El botón 'Al Carrito' debe deshabilitarse si el stock es 0."*
+
+Dónde tocar: `04-db.js` (agregar `stock` a los datos semilla), `02-admin.js` (agregar input en el form de productos), `js/components/product-card.js` (deshabilitar botón si stock es 0).
+
+```javascript
+// En product-card.js, leer el atributo y condicionar el botón:
+const stock = Number(this.getAttribute("stock"));
+const botonCarrito = stock > 0
+  ? `<button class="btn btn-warning btn-agregar-carrito" data-id="${id}">Al Carrito</button>`
+  : `<button class="btn" disabled>Sin Stock</button>`;
+```
+
+---
+
+#### Ejercicio tipo D — Vaciar carrito completo
+
+**Enunciado probable:** *"Agrega un botón 'Vaciar Carrito' en el modal que elimine todos los productos de una vez."*
+
+Dónde tocar: `06-carrito.js`, en `_renderizarModalCarrito()`, agregar el botón y su lógica.
+
+```javascript
+// Agregar botón en el HTML del modal (en _renderizarModalCarrito):
+// <button id="btn-vaciar-carrito">Vaciar Carrito</button>
+
+// Agregar listener después de renderizar:
+document.getElementById("btn-vaciar-carrito").addEventListener("click", () => {
+  guardarDatos("carrito", []);   // Reemplaza el carrito con array vacío
+  actualizarContadorCarrito();
+  _renderizarModalCarrito();     // Re-renderiza para mostrar estado vacío
+});
+```
+
+---
+
+#### Ejercicio tipo E — Mostrar descripción en la card
+
+**Enunciado probable:** *"Agrega la descripción del producto en la tarjeta del catálogo."*
+
+Dónde tocar: `js/components/product-card.js` (agregar atributo y mostrarlo) y `01-app.js` (pasar el atributo al crear la tarjeta).
+
+```javascript
+// En product-card.js, leer el nuevo atributo:
+const descripcion = this.getAttribute("descripcion");
+// Y agregarlo al HTML de la card:
+// <p style="font-size: 0.85rem; color: #aaa;">${descripcion}</p>
+
+// En 01-app.js, pasarlo al crear la tarjeta:
+tarjeta.setAttribute("descripcion", prod.descripcion);
+```
+
+---
+
+### Tips para el test
+
+- **Siempre empieza por el HTML**: identifica qué elemento nuevo necesitas (input, botón, select) y dónde va en el DOM.
+- **Sigue el patrón del proyecto**: leer con `obtenerDatos()` → modificar en memoria → guardar con `guardarDatos()` → re-renderizar.
+- **Delegación de eventos**: si el elemento se crea dinámicamente, el listener va en el padre, no en el elemento mismo.
+- **`innerHTML = ""`** antes de re-renderizar para evitar duplicados.
+- Si el profesor pide un nuevo campo en productos, recuerda agregarlo en: el form del admin, el objeto que se guarda, y el lugar donde se muestra.
+
+---
+
 ## Convención de Commits
 
 El proyecto sigue **Conventional Commits**:

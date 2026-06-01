@@ -8,27 +8,66 @@
 </head>
 <body>
 
+    <!-- =====================================================
+         FORMULARIO DE LOGIN ADMINISTRATIVO
+         .login-container → clase CSS que centra el formulario
+         en la pantalla con un borde superior rojo F1.
+         No usa <nav-bar> porque esta página es independiente
+         del flujo de la tienda.
+    ====================================================== -->
     <main class="login-container">
+
         <div class="login-logo">🏁 DRS-STORE</div>
         <h2>Acceso Administrativo</h2>
-        
+
+        <!-- id="login-form" → 03-auth.js escucha el evento "submit" en este form.
+             El submit se dispara al hacer clic en el botón type="submit"
+             o al presionar Enter dentro de cualquier input del form. -->
         <form id="login-form">
+
             <div>
+                <!-- for="email" vincula el label con el input de id="email".
+                     Al hacer clic en el label, el foco va al input. -->
                 <label for="email">Correo Electrónico:</label>
+                <!-- type="email" → el navegador valida formato de email antes del submit.
+                     id="email" → 03-auth.js lee su valor con getElementById("email").value
+                     required   → el navegador bloquea el submit si está vacío. -->
                 <input type="email" id="email" required>
             </div>
+
             <div>
                 <label for="password">Contraseña:</label>
+                <!-- type="password" → oculta los caracteres con puntos/asteriscos.
+                     id="password" → 03-auth.js lee su valor con getElementById("password").value -->
                 <input type="password" id="password" required>
             </div>
-            
+
+            <!-- Mensaje de error oculto por defecto (display:none en el style inline).
+                 03-auth.js lo hace visible con errorMessage.style.display = "block"
+                 cuando las credenciales no coinciden con ningún usuario en localStorage.
+                 También escribe el texto del error con errorMessage.textContent = "..." -->
             <p id="error-message" style="color: red; display: none;"></p>
-            
+
+            <!-- type="submit" → al hacer clic dispara el evento "submit" del form.
+                 03-auth.js captura ese evento con loginForm.addEventListener("submit", ...) -->
             <button type="submit">Ingresar</button>
+
         </form>
+
+        <!-- Enlace de escape para volver a la tienda sin necesidad de autenticarse -->
         <a href="01-index.html" class="login-back">← Volver a la tienda</a>
+
     </main>
 
+    <!-- =====================================================
+         SCRIPT DE AUTENTICACIÓN
+         03-auth.js maneja el submit del formulario:
+         1. Lee email y password de los inputs
+         2. Busca el usuario en localStorage con .find()
+         3. Si existe → guarda "sesionActiva" y redirige a 04-admin.html
+         4. Si no existe → muestra #error-message
+    ====================================================== -->
     <script type="module" src="js/03-auth.js"></script>
+
 </body>
 </html>

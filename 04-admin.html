@@ -8,22 +8,76 @@
 </head>
 <body>
 
+    <!-- =====================================================
+         HEADER DEL PANEL ADMIN
+         Barra superior fija con el título y el botón de logout.
+         No usa el Web Component <nav-bar> porque el admin tiene
+         su propio diseño de cabecera (.admin-header en el CSS).
+
+         id="btn-logout" → 02-admin.js escucha el clic en este botón.
+         Al hacer clic: elimina "sesionActiva" de localStorage
+         y redirige a 03-login.html.
+    ====================================================== -->
     <header class="admin-header">
         <h1>🏁 DRS-STORE — Panel de Control</h1>
         <button id="btn-logout" class="btn btn-danger">Cerrar Sesión</button>
     </header>
 
+    <!-- =====================================================
+         NAVEGACIÓN POR TABS
+         Tres botones que actúan como pestañas del dashboard.
+         Ninguno tiene href porque no navegan a otra página.
+         Cada uno tiene un id que 02-admin.js usa para registrar
+         su listener de clic:
+
+         id="tab-categorias" → llama a renderModuloCategorias()
+         id="tab-productos"  → llama a renderModuloProductos()
+         id="tab-pedidos"    → llama a renderModuloPedidos()
+
+         Al hacer clic en cualquier tab, 02-admin.js reemplaza
+         completamente el innerHTML de #admin-content con el
+         HTML del módulo correspondiente.
+    ====================================================== -->
     <nav class="admin-menu">
         <button id="tab-categorias" class="btn">Categorías</button>
         <button id="tab-productos" class="btn">Productos</button>
         <button id="tab-pedidos" class="btn">Pedidos</button>
     </nav>
 
+    <!-- =====================================================
+         CONTENEDOR DINÁMICO PRINCIPAL
+         Este es el corazón del panel de administración.
+         Empieza con un mensaje de bienvenida estático.
+
+         Cada vez que el usuario hace clic en un tab,
+         02-admin.js ejecuta adminContent.innerHTML = `...`
+         reemplazando TODO el contenido con el HTML del módulo:
+           - Tab Categorías → tabla de categorías + modal de form
+           - Tab Productos  → tabla de productos + modal de form
+           - Tab Pedidos    → tabla de pedidos + modal de detalle
+
+         IMPORTANTE: como el innerHTML se reemplaza completamente,
+         los listeners de eventos también se pierden. Por eso cada
+         función render...() llama a activarLogica...() justo después,
+         para re-registrar los eventos en los nuevos elementos del DOM.
+    ====================================================== -->
     <main id="admin-content" class="admin-container">
+        <!-- Contenido inicial. Se reemplaza al hacer clic en cualquier tab. -->
         <h2>Bienvenido, Administrador</h2>
         <p>Gestiona el catálogo de merch, equipos y pedidos de DRS-STORE.</p>
     </main>
 
+    <!-- =====================================================
+         SCRIPT DEL PANEL ADMIN
+         02-admin.js es el módulo más extenso del proyecto.
+         Al cargar, lo primero que hace es verificar si existe
+         "sesionActiva" en localStorage. Si no existe, redirige
+         inmediatamente a 03-login.html (protección de ruta).
+         Este código de protección está en el nivel superior del
+         módulo, fuera de cualquier función, por lo que se ejecuta
+         antes que cualquier otra cosa.
+    ====================================================== -->
     <script type="module" src="js/02-admin.js"></script>
+
 </body>
 </html>
