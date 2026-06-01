@@ -627,3 +627,181 @@ function mostrarDetallePedido(id) {
         document.getElementById('modal-pedido').style.display = 'flex';
     }
 }
+
+// ============================================================
+// MÓDULO DE VENTAS
+// ============================================================
+
+const tabVentas = document.getElementById('tab-ventas');
+
+tabVentas.addEventListener('click', () => {
+    renderModuloVentas();
+});
+
+function renderModuloVentas() {
+    adminContent.innerHTML = `
+        <div class="modulo-header">
+            <h2>Gestión de Ventas</h2>
+            <p>Historial de Ventas de la Tienda</p>
+        </div>
+        
+        <table border="1" style="width: 100%; margin-top: 20px; text-align: left;">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Código Producto</th>
+                    <th>Nombre Producto</th>
+                    <th>Cantidad</th>
+                    <th>Total Venta</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="lista-ventas">
+                </tbody>
+        </table>
+
+        <div id="modal-venta" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; overflow-y: auto;">
+            <div style="background: white; padding: 30px; border-radius: 8px; width: 500px; max-height: 90vh; overflow-y: auto;">
+                <h3>Detalle de la Venta</h3>
+                
+                <div id="detalle-cliente" style="margin-bottom: 20px; background: #f0f0f0; padding: 10px; border-radius: 5px;">
+                    </div>
+
+                <h4>Productos Comprados:</h4>
+                <ul id="detalle-productos" style="list-style: none; padding: 0;">
+                    </ul>
+                
+                <h3 style="text-align: right;">Total: $<span id="detalle-total">0</span></h3>
+                
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button type="button" id="btn-despachar-pedido">🚚 Despachar</button>
+                    <button type="button" id="btn-cerrar-modal-pedido">Cerrar Detalle</button>
+                </div>
+            </div>
+        </div>
+    `;
+
+    activarLogicaVentas();
+}
+
+function activarLogicaVentas() {
+    const modal = document.getElementById('modal-venta');
+    const btnCerrarModal = document.getElementById('btn-cerrar-modal-venta');
+
+    btnCerrarModal.addEventListener('click', () => {
+        modal.style.display = 'none';
+    });
+
+    listarVentas();
+
+    document.getElementById('lista-ventas').addEventListener('click', (e) => {
+        const id = Number(e.target.dataset.id);
+
+        if (e.target.classList.contains('btn-ver-detalle')) {
+            mostrarDetalleVenta(id);
+        }
+
+        if (e.target.classList.contains('btn-eliminar-venta')) {
+            if (confirm('¿Seguro que deseas eliminar esta venta?')) {
+                let ventas = obtenerDatos('ventas');
+                ventas = ventas.filter(p => p.id !== id);
+                guardarDatos('ventas', ventas);
+                listarVentas();
+            }
+        }
+    });
+}
+
+function listarVentas() {
+    const lista = document.getElementById('lista-ventas');
+    let ventas = obtenerDatos('ventas');
+    
+    lista.innerHTML = '';
+
+    if (ventas.length === 0) {
+        lista.innerHTML = `<tr><td colspan="6" style="text-align: center;">Aún no hay ventas registradas.</td></tr>`;
+        return;
+    }
+
+    venta.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+    ventas.forEach(venta => {
+        const tr = document.createElement('tr');
+        const fechaFormateada = new Date(venta.fecha).toLocaleString();
+        const despachado = venta.status === 'despachado';
+
+        tr.innerHTML = `
+            <td>${fechaFormateada}</td>
+            <td>${venta.cliente.nombre}</td>
+            <td>${venta.cliente.identificacion}</td>
+            <td>$${venta.total}</td>
+            <td>
+                <span class="badge-status ${despachado ? 'badge-despachado' : 'badge-pendiente'}">
+                    ${despachado ? '🚚 Despachado' : '⏳ Pendiente'}
+                </span>
+            </td>
+            <td>
+                <button class="btn-ver-detalle" data-id="${venta.id}">Ver Detalles</button>
+                <button class="btn-eliminar-pedido" data-id="${venta.id}">Eliminar</button>
+            </td>
+        `;
+        lista.appendChild(tr);
+    });
+}
+
+// ------------------------------------------------------------
+// mostrarDetallePedido(id)
+// Busca el pedido por id, llena el modal con sus datos y
+// configura el botón "Despachar".
+// Si el pedido ya está despachado, deshabilita el botón.
+// ------------------------------------------------------------
+function mostrarDetalleVenta(id) {
+    const ventas = obtenerDatos('ventas');
+
+    // .find() busca el pedido por id
+    const venta = ventas.find(p => p.id === id);
+
+    if (venta) {
+        // Llena la sección de datos del cliente
+        document.getElementById('detalle-cliente').innerHTML = `
+            <p><strong>Nombre:</strong> ${venta.cliente.nombre}</p>
+            <p><strong>Identificación:</strong> ${venta.cliente.identificacion}</p>
+            <p><strong>Email:</strong> ${venta.cliente.email}</p>
+            <p><strong>Teléfono:</strong> ${venta.cliente.telefono}</p>
+            <p><strong>Dirección:</strong> ${venta.cliente.direccion}</p>
+        `;
+
+        const listaProductos = document.getElementById('detalle-productos');
+        listaProductos.innerHTML = '';
+        
+        venta.productos.forEach(prod => {
+            const li = document.createElement('li');
+            li.style.borderBottom = "1px solid #ccc";
+            li.style.padding = "10px 0";
+            li.style.display = "flex";
+            li.style.justifyContent = "space-between";
+            li.innerHTML = `
+                <span>${prod.nombre} (x${prod.cantidad})</span>
+                <span>$${prod.precio * prod.cantidad}</span>
+            `;
+            listaProductos.appendChild(li);
+        });
+
+        document.getElementById('detalle-total').textContent = venta.total;
+
+        const btnDespachar = document.getElementById('btn-despachar-venta');
+        btnDespachar.textContent = venta.status === 'despachado' ? '✅ Ya despachado' : '🚚 Despachar';
+        btnDespachar.disabled = venta.status === 'despachado'; 
+
+        btnDespachar.onclick = () => {
+            let ventas = obtenerDatos('ventas');
+
+            ventas = ventas.map(p => p.id === id ? { ...p, status: 'despachado' } : p);
+            guardarDatos('ventas', ventas);
+            listarVentas();
+            document.getElementById('modal-venta').style.display = 'none';
+        };
+
+        document.getElementById('modal-ventas').style.display = 'flex';
+    }
+}

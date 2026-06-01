@@ -133,6 +133,46 @@ export function inicializarDB() {
     ];
     localStorage.setItem("pedidos", JSON.stringify(pedidos));
   }
+
+  // --- Ventas semilla ---
+  if (!localStorage.getItem("ventas")) {
+    const ventas = [
+      {
+        id: 1700000000023,
+        fecha: "2025-03-10T14:22:00.000Z", // Formato ISO 8601
+        status: "despachado",              // Valores posibles: "pendiente" | "despachado"
+        cliente: {
+          nombre: "Carlos Ramírez",
+          identificacion: "1023456789",
+          email: "carlos@email.com",
+          telefono: "3101234567",
+          direccion: "Carrera 15 # 80-20, Bogotá",
+        },
+        productos: [
+          { id: 1700000000010, nombre: "Camiseta Red Bull 2025", precio: 89000, cantidad: 1, imagen: "https://images.unsplash.com/photo-1523381294911-8d3cead13475?w=400" },
+          { id: 1700000000011, nombre: "Gorra Red Bull Verstappen", precio: 65000, cantidad: 1, imagen: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=400" },
+        ],
+        total: 154000,
+      },
+      {
+        id: 1700000000024,
+        fecha: "2025-04-02T09:45:00.000Z",
+        status: "pendiente",
+        cliente: {
+          nombre: "Valentina Torres",
+          identificacion: "1098765432",
+          email: "valentina@email.com",
+          telefono: "3209876543",
+          direccion: "Calle 50 # 30-10, Medellín",
+        },
+        productos: [
+          { id: 1700000000012, nombre: "Camiseta Ferrari Leclerc", precio: 95000, cantidad: 2, imagen: "https://images.unsplash.com/photo-1562157873-818bc0726f68?w=400" },
+        ],
+        total: 190000,
+      },
+    ];
+    localStorage.setItem("ventas", JSON.stringify(ventas));
+  }
 }
 
 // ------------------------------------------------------------

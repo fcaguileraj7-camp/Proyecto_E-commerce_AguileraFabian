@@ -943,7 +943,8 @@ body {
 /* Modales del admin */
 #modal-categoria > div,
 #modal-producto > div,
-#modal-pedido > div {
+#modal-pedido > div,
+#modal-venta {
     background: var(--carbon-2) !important;
     border: 1px solid var(--border);
     border-top: 3px solid var(--orange);
@@ -956,7 +957,9 @@ body {
 #modal-categoria h3,
 #modal-producto h3,
 #modal-pedido h3,
-#modal-pedido h4 {
+#modal-pedido h4
+#modal-venta h3,
+#modal-venta h4 {
     color: var(--silver-lt);
     font-weight: 800;
     margin-bottom: 20px;
@@ -1026,7 +1029,8 @@ body {
 
 #btn-cerrar-modal,
 #btn-cerrar-modal-prod,
-#btn-cerrar-modal-pedido {
+#btn-cerrar-modal-pedido,
+#btn-cerrar-modal-venta {
     padding: 11px 24px;
     background: transparent;
     color: var(--muted);
@@ -1043,7 +1047,8 @@ body {
 
 #btn-cerrar-modal:hover,
 #btn-cerrar-modal-prod:hover,
-#btn-cerrar-modal-pedido:hover {
+#btn-cerrar-modal-pedido:hover,
+#btn-cerrar-modal-venta:hover {
     border-color: var(--silver);
     color: var(--silver-lt);
 }
@@ -1140,7 +1145,26 @@ body {
     font-family: inherit;
 }
 
+.btn-eliminar-venta {
+    padding: 6px 14px;
+    background: transparent;
+    color: var(--danger);
+    border: 1.5px solid rgba(232, 0, 45, 0.3);
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: 6px;
+    transition: background 0.2s, color 0.2s;
+    font-family: inherit;
+}
+
 .btn-eliminar-pedido:hover {
+    background: var(--danger);
+    color: white;
+}
+
+.btn-eliminar-venta:hover {
     background: var(--danger);
     color: white;
 }
