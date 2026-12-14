@@ -1,3 +1,6 @@
+import { foto, escapar } from "./ui.js";
+import { inicializarDB } from "./04-db.js";
+inicializarDB();
 // ============================================================
 // 02-admin.js — Panel de Administración (04-admin.html)
 // ============================================================
@@ -12,19 +15,22 @@
 // en el nivel superior del módulo (no dentro de ninguna función).
 // Si no hay sesión activa, redirige al login inmediatamente.
 // Esto evita que alguien acceda a 04-admin.html directamente por URL.
-const sesionActiva = localStorage.getItem("sesionActiva");
+const sesionActiva = sessionStorage.getItem("drs.sesionActiva");
 
-if (!sesionActiva) {
+if (sesionActiva !== "true") {
   window.location.href = "03-login.html";
 }
 
 // --- Cierre de sesión ---
-// Elimina la clave "sesionActiva" del localStorage y redirige al login.
+// Elimina la clave "drs.sesionActiva" del localStorage y redirige al login.
 // Sin esta clave, la protección de ruta de arriba bloqueará el acceso.
+window.addEventListener("pageshow", () => {
+    if (sessionStorage.getItem("drs.sesionActiva") !== "true") location.replace("03-login.html");
+});
 const btnLogout = document.getElementById("btn-logout");
 
 btnLogout.addEventListener("click", () => {
-  localStorage.removeItem("sesionActiva");
+  sessionStorage.removeItem("drs.sesionActiva");
   window.location.href = "03-login.html";
 });
 
@@ -129,7 +135,10 @@ function activarLogicaCategorias() {
         const descripcion = document.getElementById('cat-descripcion').value.trim();
         let categorias = obtenerDatos('categorias');
 
+        if (!nombre || categorias.some(c => c.id !== categoriaIdEditando && c.nombre.toLowerCase() === nombre.toLowerCase())) return alert("Escribe un nombre de equipo único.");
         if (categoriaIdEditando) {
+            const anterior = categorias.find(c => c.id === categoriaIdEditando).nombre;
+            guardarDatos("productos", obtenerDatos("productos").map(p => p.categoria === anterior ? {...p, categoria:nombre} : p));
             // --- Modo EDITAR: Array.map() ---
             // Recorre el array y reemplaza la categoría que coincide con el id.
             // Spread operator {...cat} copia todas las propiedades y las sobreescribe
@@ -185,6 +194,7 @@ function activarLogicaCategorias() {
                 const categorias = obtenerDatos('categorias');
 
                 // Array.filter() crea un nuevo array excluyendo la categoría eliminada
+                if (obtenerDatos("productos").some(p => p.categoria === categorias.find(c => c.id === id)?.nombre)) return alert("Reasigna los productos antes de eliminar el equipo.");
                 const categoriasFiltradas = categorias.filter(cat => cat.id !== id);
                 guardarDatos('categorias', categoriasFiltradas);
                 alert("Categoría eliminada correctamente.");
@@ -214,8 +224,8 @@ function listarCategorias() {
         const fila = document.createElement('tr');
         // data-id="${cat.id}" es el atributo que lee e.target.dataset.id en el listener
         fila.innerHTML = `
-            <td>${cat.nombre}</td>
-            <td>${cat.descripcion}</td>
+            <td>${escapar(cat.nombre)}</td>
+            <td>${escapar(cat.descripcion)}</td>
             <td>
                 <button class="btn-editar-cat" data-id="${cat.id}">Editar</button>
                 <button class="btn-eliminar-cat" data-id="${cat.id}">Eliminar</button>
@@ -280,11 +290,11 @@ function renderModuloProductos() {
                     </div>
                     <div style="margin-bottom: 10px;">
                         <label>Precio:</label><br>
-                        <input type="number" id="prod-precio" required style="width: 100%;" min="0">
+                        <input type="number" id="prod-precio" required style="width: 100%;" min="1">
                     </div>
                     <div style="margin-bottom: 10px;">
                         <label>URL Imagen:</label><br>
-                        <input type="url" id="prod-imagen" required style="width: 100%;">
+                        <input type="text" id="prod-imagen" required style="width: 100%;">
                     </div>
                     <div style="margin-bottom: 10px;">
                         <label>Descripción:</label><br>
@@ -335,6 +345,8 @@ function activarLogicaProductos() {
 
         let productos = obtenerDatos('productos');
 
+        if (!nombre || !codigo || productos.some(p => p.codigo.toLowerCase() === codigo.toLowerCase() && p.id !== productoIdEditando)) return alert("Revisa el nombre y el código único.");
+        if (!/^(https?:\/\/|img\/catalogo\.png#[0-5]$)/i.test(imagen)) return alert("Escribe una URL de imagen válida.");
         if (productoIdEditando) {
             // Editar: .map() reemplaza el producto que coincide con el id
             // Shorthand properties: { codigo } equivale a { codigo: codigo }
@@ -415,11 +427,11 @@ function listarProductos() {
     productos.forEach(p => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td>${p.codigo}</td>
-            <td><img src="${p.imagen}" alt="${p.nombre}" width="50" style="border-radius:5px;"></td>
-            <td>${p.nombre}</td>
-            <td>${p.categoria}</td>
-            <td>$${p.precio}</td>
+            <td>${escapar(p.codigo)}</td>
+            <td>${foto(p)}</td>
+            <td>${escapar(p.nombre)}</td>
+            <td>${escapar(p.categoria)}</td>
+            <td>$${p.precio.toLocaleString("es-CO")}</td>
             <td>
                 <button class="btn-editar-prod" data-id="${p.id}">Editar</button>
                 <button class="btn-eliminar-prod" data-id="${p.id}">Eliminar</button>
@@ -549,9 +561,9 @@ function listarPedidos() {
 
         tr.innerHTML = `
             <td>${fechaFormateada}</td>
-            <td>${pedido.cliente.nombre}</td>
-            <td>${pedido.cliente.identificacion}</td>
-            <td>$${pedido.total}</td>
+            <td>${escapar(pedido.cliente.nombre)}</td>
+            <td>${escapar(pedido.cliente.identificacion)}</td>
+            <td>$${pedido.total.toLocaleString("es-CO")}</td>
             <td>
                 <span class="badge-status ${despachado ? 'badge-despachado' : 'badge-pendiente'}">
                     ${despachado ? '🚚 Despachado' : '⏳ Pendiente'}
@@ -581,11 +593,11 @@ function mostrarDetallePedido(id) {
     if (pedido) {
         // Llena la sección de datos del cliente
         document.getElementById('detalle-cliente').innerHTML = `
-            <p><strong>Nombre:</strong> ${pedido.cliente.nombre}</p>
-            <p><strong>Identificación:</strong> ${pedido.cliente.identificacion}</p>
-            <p><strong>Email:</strong> ${pedido.cliente.email}</p>
-            <p><strong>Teléfono:</strong> ${pedido.cliente.telefono}</p>
-            <p><strong>Dirección:</strong> ${pedido.cliente.direccion}</p>
+            <p><strong>Nombre:</strong> ${escapar(pedido.cliente.nombre)}</p>
+            <p><strong>Identificación:</strong> ${escapar(pedido.cliente.identificacion)}</p>
+            <p><strong>Email:</strong> ${escapar(pedido.cliente.email)}</p>
+            <p><strong>Teléfono:</strong> ${escapar(pedido.cliente.telefono)}</p>
+            <p><strong>Dirección:</strong> ${escapar(pedido.cliente.direccion)}</p>
         `;
 
         // Renderiza la lista de productos del pedido
@@ -599,7 +611,7 @@ function mostrarDetallePedido(id) {
             li.style.display = "flex";
             li.style.justifyContent = "space-between";
             li.innerHTML = `
-                <span>${prod.nombre} (x${prod.cantidad})</span>
+                <span>${escapar(prod.nombre)} (x${prod.cantidad})</span>
                 <span>$${prod.precio * prod.cantidad}</span>
             `;
             listaProductos.appendChild(li);
@@ -620,6 +632,8 @@ function mostrarDetallePedido(id) {
             // Spread + override: copia todas las propiedades y sobreescribe "status"
             pedidos = pedidos.map(p => p.id === id ? { ...p, status: 'despachado' } : p);
             guardarDatos('pedidos', pedidos);
+            const ventas = obtenerDatos('ventas').filter(v => v.id !== id);
+            guardarDatos('ventas', [...ventas, pedidos.find(p => p.id === id)]);
             listarPedidos(); // Refresca la tabla para mostrar el nuevo badge
             document.getElementById('modal-pedido').style.display = 'none';
         };
@@ -630,178 +644,14 @@ function mostrarDetallePedido(id) {
 
 // ============================================================
 // MÓDULO DE VENTAS
-// ============================================================
 
-const tabVentas = document.getElementById('tab-ventas');
-
-tabVentas.addEventListener('click', () => {
-    renderModuloVentas();
-});
-
-function renderModuloVentas() {
-    adminContent.innerHTML = `
-        <div class="modulo-header">
-            <h2>Gestión de Ventas</h2>
-            <p>Historial de Ventas de la Tienda</p>
-        </div>
-        
-        <table border="1" style="width: 100%; margin-top: 20px; text-align: left;">
-            <thead>
-                <tr>
-                    <th>Fecha</th>
-                    <th>Código Producto</th>
-                    <th>Nombre Producto</th>
-                    <th>Cantidad</th>
-                    <th>Total Venta</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
-            <tbody id="lista-ventas">
-                </tbody>
-        </table>
-
-        <div id="modal-venta" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; overflow-y: auto;">
-            <div style="background: white; padding: 30px; border-radius: 8px; width: 500px; max-height: 90vh; overflow-y: auto;">
-                <h3>Detalle de la Venta</h3>
-                
-                <div id="detalle-cliente" style="margin-bottom: 20px; background: #f0f0f0; padding: 10px; border-radius: 5px;">
-                    </div>
-
-                <h4>Productos Comprados:</h4>
-                <ul id="detalle-productos" style="list-style: none; padding: 0;">
-                    </ul>
-                
-                <h3 style="text-align: right;">Total: $<span id="detalle-total">0</span></h3>
-                
-                <div style="display: flex; gap: 10px; margin-top: 15px;">
-                    <button type="button" id="btn-despachar-pedido">🚚 Despachar</button>
-                    <button type="button" id="btn-cerrar-modal-pedido">Cerrar Detalle</button>
-                </div>
-            </div>
-        </div>
-    `;
-
-    activarLogicaVentas();
-}
-
-function activarLogicaVentas() {
-    const modal = document.getElementById('modal-venta');
-    const btnCerrarModal = document.getElementById('btn-cerrar-modal-venta');
-
-    btnCerrarModal.addEventListener('click', () => {
-        modal.style.display = 'none';
-    });
-
-    listarVentas();
-
-    document.getElementById('lista-ventas').addEventListener('click', (e) => {
-        const id = Number(e.target.dataset.id);
-
-        if (e.target.classList.contains('btn-ver-detalle')) {
-            mostrarDetalleVenta(id);
-        }
-
-        if (e.target.classList.contains('btn-eliminar-venta')) {
-            if (confirm('¿Seguro que deseas eliminar esta venta?')) {
-                let ventas = obtenerDatos('ventas');
-                ventas = ventas.filter(p => p.id !== id);
-                guardarDatos('ventas', ventas);
-                listarVentas();
-            }
-        }
-    });
-}
-
-function listarVentas() {
-    const lista = document.getElementById('lista-ventas');
-    let ventas = obtenerDatos('ventas');
-    
-    lista.innerHTML = '';
-
-    if (ventas.length === 0) {
-        lista.innerHTML = `<tr><td colspan="6" style="text-align: center;">Aún no hay ventas registradas.</td></tr>`;
-        return;
-    }
-
-    venta.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
-
-    ventas.forEach(venta => {
-        const tr = document.createElement('tr');
-        const fechaFormateada = new Date(venta.fecha).toLocaleString();
-        const despachado = venta.status === 'despachado';
-
-        tr.innerHTML = `
-            <td>${fechaFormateada}</td>
-            <td>${venta.cliente.nombre}</td>
-            <td>${venta.cliente.identificacion}</td>
-            <td>$${venta.total}</td>
-            <td>
-                <span class="badge-status ${despachado ? 'badge-despachado' : 'badge-pendiente'}">
-                    ${despachado ? '🚚 Despachado' : '⏳ Pendiente'}
-                </span>
-            </td>
-            <td>
-                <button class="btn-ver-detalle" data-id="${venta.id}">Ver Detalles</button>
-                <button class="btn-eliminar-pedido" data-id="${venta.id}">Eliminar</button>
-            </td>
-        `;
-        lista.appendChild(tr);
-    });
-}
-
-// ------------------------------------------------------------
-// mostrarDetallePedido(id)
-// Busca el pedido por id, llena el modal con sus datos y
-// configura el botón "Despachar".
-// Si el pedido ya está despachado, deshabilita el botón.
-// ------------------------------------------------------------
-function mostrarDetalleVenta(id) {
-    const ventas = obtenerDatos('ventas');
-
-    // .find() busca el pedido por id
-    const venta = ventas.find(p => p.id === id);
-
-    if (venta) {
-        // Llena la sección de datos del cliente
-        document.getElementById('detalle-cliente').innerHTML = `
-            <p><strong>Nombre:</strong> ${venta.cliente.nombre}</p>
-            <p><strong>Identificación:</strong> ${venta.cliente.identificacion}</p>
-            <p><strong>Email:</strong> ${venta.cliente.email}</p>
-            <p><strong>Teléfono:</strong> ${venta.cliente.telefono}</p>
-            <p><strong>Dirección:</strong> ${venta.cliente.direccion}</p>
-        `;
-
-        const listaProductos = document.getElementById('detalle-productos');
-        listaProductos.innerHTML = '';
-        
-        venta.productos.forEach(prod => {
-            const li = document.createElement('li');
-            li.style.borderBottom = "1px solid #ccc";
-            li.style.padding = "10px 0";
-            li.style.display = "flex";
-            li.style.justifyContent = "space-between";
-            li.innerHTML = `
-                <span>${prod.nombre} (x${prod.cantidad})</span>
-                <span>$${prod.precio * prod.cantidad}</span>
-            `;
-            listaProductos.appendChild(li);
-        });
-
-        document.getElementById('detalle-total').textContent = venta.total;
-
-        const btnDespachar = document.getElementById('btn-despachar-venta');
-        btnDespachar.textContent = venta.status === 'despachado' ? '✅ Ya despachado' : '🚚 Despachar';
-        btnDespachar.disabled = venta.status === 'despachado'; 
-
-        btnDespachar.onclick = () => {
-            let ventas = obtenerDatos('ventas');
-
-            ventas = ventas.map(p => p.id === id ? { ...p, status: 'despachado' } : p);
-            guardarDatos('ventas', ventas);
-            listarVentas();
-            document.getElementById('modal-venta').style.display = 'none';
-        };
-
-        document.getElementById('modal-ventas').style.display = 'flex';
-    }
-}
+document.getElementById('tab-ventas').onclick = () => {
+    const ventas = obtenerDatos("ventas").sort((a,b)=>new Date(b.fecha)-new Date(a.fecha));
+    const total = ventas.reduce((sum,v)=>sum+v.total,0);
+    adminContent.innerHTML = `<h2>Ventas despachadas · $${total.toLocaleString("es-CO")}</h2>
+      <table><thead><tr><th>Fecha</th><th>Cliente</th><th>Productos</th><th>Total</th></tr></thead>
+      <tbody>${ventas.map(v=>`<tr><td>${new Date(v.fecha).toLocaleDateString("es-CO")}</td>
+      <td>${escapar(v.cliente.nombre)}</td><td>${v.productos.map(p=>escapar(p.nombre)+" × "+p.cantidad).join("<br>")}</td>
+      <td>$${v.total.toLocaleString("es-CO")}</td></tr>`).join("")}</tbody></table>`;
+};
+renderModuloCategorias();

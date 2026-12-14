@@ -87,7 +87,7 @@ function renderizarProductos() {
   // El original (productos) no se modifica.
   const productosFiltrados = productos.filter((prod) => {
     // .includes() verifica si el string contiene el texto buscado
-    const coincideNombre = prod.nombre.toLowerCase().includes(textoBusqueda);
+    const coincideNombre = [prod.nombre, prod.categoria, prod.codigo].join(" ").toLowerCase().includes(textoBusqueda.trim());
 
     // Si categoriaSeleccionada es "" (opción "Todas"), coincideCategoria siempre es true
     const coincideCategoria = categoriaSeleccionada === "" || prod.categoria === categoriaSeleccionada;
@@ -98,6 +98,7 @@ function renderizarProductos() {
 
   // Limpia el grid antes de re-pintarlo para evitar duplicados
   grid.innerHTML = "";
+  document.querySelector("#count").textContent = productosFiltrados.length === 1 ? "1 artículo" : productosFiltrados.length + " artículos";
 
   // Muestra mensaje si no hay resultados
   if (productosFiltrados.length === 0) {
@@ -107,13 +108,10 @@ function renderizarProductos() {
 
   // --- Creación dinámica de Web Components ---
   // Por cada producto filtrado, crea un <product-card> y le pasa
-  // los datos como atributos HTML. El componente se encarga del HTML interno.
+  // los datos mediante la propiedad producto. El componente se encarga del HTML interno.
   productosFiltrados.forEach((prod) => {
     const tarjeta = document.createElement("product-card");
-    tarjeta.setAttribute("id-prod", prod.id);
-    tarjeta.setAttribute("nombre", prod.nombre);
-    tarjeta.setAttribute("precio", prod.precio);
-    tarjeta.setAttribute("imagen", prod.imagen);
+    tarjeta.producto = prod;
     grid.appendChild(tarjeta); // Inserta la tarjeta en el DOM
   });
 }

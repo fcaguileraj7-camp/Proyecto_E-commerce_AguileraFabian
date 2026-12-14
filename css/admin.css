@@ -1,0 +1,7 @@
+.foto{display:block;width:54px;aspect-ratio:1;background:url(../img/catalogo.png) no-repeat;background-size:300% 200%;border-radius:6px;object-fit:contain}
+img.foto{background:none}
+.admin-container{overflow-x:auto}
+.admin-header a{color:white}
+.admin-menu,.admin-header{flex-wrap:wrap;gap:10px}
+[id^="modal-"]>div{max-height:90vh;overflow:auto;max-width:94vw}
+.login-container p{margin:14px 0}

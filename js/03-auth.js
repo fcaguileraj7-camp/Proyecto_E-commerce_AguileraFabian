@@ -1,8 +1,10 @@
+import { inicializarDB } from "./04-db.js";
+inicializarDB();
 // ============================================================
 // 03-auth.js — Autenticación del Administrador (03-login.html)
 // ============================================================
 // Maneja el formulario de login. Compara las credenciales
-// ingresadas contra los usuarios guardados en localStorage.
+// ingresadas contra los usuarios guardados en sessionStorage.
 // Si son válidas, guarda la sesión y redirige al admin.
 // ============================================================
 
@@ -39,7 +41,7 @@ loginForm.addEventListener("submit", (e) => {
   if (usuarioValido) {
     // Guarda una marca en localStorage para indicar que hay sesión activa.
     // 02-admin.js lee esta clave al cargar para proteger la ruta.
-    localStorage.setItem("sesionActiva", "true");
+    sessionStorage.setItem("drs.sesionActiva", "true");
 
     // Redirige al panel de administración
     window.location.href = "04-admin.html";

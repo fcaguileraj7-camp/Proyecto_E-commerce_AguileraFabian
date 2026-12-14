@@ -1,0 +1,63 @@
+*{box-sizing:border-box}
+body{margin:0;color:#14161c;font:16px/1.45 "Segoe UI",Arial,sans-serif;background:#fafafa}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;border:1px solid #ccd1d7;padding:11px 16px;border-radius:8px;color:inherit;background:white;min-width:0}
+button,select{cursor:pointer}
+button{background:#181b22;color:white;font-weight:600;border:none}
+button:hover,.wide,#btn-add-carrito{background:#cb2028;color:white}
+button:focus-visible,a:focus-visible{outline:3px solid #e34c38;outline-offset:3px}
+header{background:#12141a;color:white;border-bottom:4px solid #eb242f}
+nav,main,footer{width:min(1140px,91%);margin:auto}
+nav,.row,.hero,.filters,.qty{display:flex;align-items:center;gap:14px;justify-content:space-between}
+nav{height:76px;gap:26px}
+.brand{font:bold italic 26px Arial;letter-spacing:-1.6px;margin-right:auto}
+.brand span{font-weight:400}
+.brand i{display:inline-block;transform:skew(-24deg);width:27px;height:18px;background:repeating-linear-gradient(90deg,#ff3342 0 6px,transparent 6px 9px);margin-right:9px}
+#link-carrito{background:#30333e}
+#link-carrito b{display:inline-block;border-radius:50%;min-width:24px;background:#d91926;margin-left:5px}
+.hero{margin:42px 0 24px}
+.hero p,footer,#count,.back{color:#586170;font-size:14px}
+.hero p{text-align:right}
+h1,h2,p{margin:0}
+h1{font-size:clamp(36px,5vw,62px);letter-spacing:-.06em;line-height:1.08;font-style:italic}
+small{display:block;color:#b81925;text-transform:uppercase;font-size:.74rem;letter-spacing:.13em;font-weight:750;margin-bottom:6px}
+.filters{justify-content:flex-start;margin-bottom:24px}
+.filters input{width:min(100%,350px)}
+#count{margin-left:auto}
+#grid-productos{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+product-card{display:flex;flex-direction:column;justify-content:space-between;min-width:0;border:1px solid #dfe2e7;background:white;border-radius:14px;overflow:hidden}
+.foto{display:block;width:100%;aspect-ratio:1;background:#e8eef4 url(../img/catalogo.png) no-repeat;background-size:300% 200%;object-fit:contain}
+img.foto{background-image:none}
+product-card .foto{width:77%;margin:auto}
+product-card a{background:#e8eef4;overflow-wrap:anywhere}
+product-card a:hover h2{color:#b81925}
+product-card small{background:white;padding:18px 18px 0;margin:0}
+product-card h2{background:white;font-size:20px;letter-spacing:-.035em;padding:4px 18px}
+product-card .row{padding:12px 18px 18px;flex-wrap:wrap}
+strong{font-size:18px}
+footer{margin:48px auto 20px;border-top:1px solid #ddd;padding:20px 0}
+.back{display:inline-block;background:transparent;padding:12px 0;margin:12px 0 0}
+.back:hover{background:none;color:#b81925}
+#contenedor-detalle{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;margin-top:20px}
+#contenedor-detalle h1{font-size:clamp(32px,4vw,52px)}
+#contenedor-detalle .foto{border-radius:16px}
+#contenedor-detalle p,#contenedor-detalle h2,dialog p{margin:18px 0}
+dialog{border:none;border-radius:16px;padding:24px;width:min(94%,550px);max-height:92dvh;color:inherit}
+dialog::backdrop{background:#0b101abc}
+dialog article{display:grid;grid-template-columns:74px 1fr auto;align-items:center;gap:12px;padding:18px 0;border-bottom:1px solid #ddd}
+dialog button:not(.wide){padding:7px 11px;color:#181b22;background:#edf0f4}
+.qty{justify-content:flex-start;gap:8px;margin-top:8px}
+.wide,label,input{display:block;width:100%}
+label{font-size:14px;margin:14px 0}
+label input{margin-top:3px}
+@media(max-width:950px){#grid-productos{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){
+ nav{gap:12px;font-size:14px;height:64px}
+ .brand{font-size:20px}.brand i{width:18px;height:14px;margin-right:5px}
+ #link-carrito{padding:8px}
+ .hero{margin:26px 0 18px;display:block}.hero p{text-align:left;margin-top:10px}
+ .filters{flex-wrap:wrap;gap:8px}.filters input{width:100%}
+ #grid-productos,#contenedor-detalle{grid-template-columns:1fr;gap:20px}
+ dialog{padding:16px}dialog article{grid-template-columns:60px 1fr}
+ article strong{grid-column:2}
+}
